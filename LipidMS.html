@@ -1,0 +1,1489 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>LipidMS · 甘油磷脂与鞘脂质谱计算器</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#172e3b;--sub:#526977;--muted:#657a86;--line:#dfe7e9;--bg:#f3f6f8;--teal:#08796e;--light:#e8f7f3;--red:#bb3b36;--mono:"Cascadia Mono","Consolas","Liberation Mono",monospace;--sans:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif}
+body{margin:0;font:14px/1.55 var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}h2{font-size:16px}h3{font-size:14px;font-weight:600}h1{font-size:15px;font-weight:500;letter-spacing:.5px;color:#4c6170;padding-left:20px;margin-left:20px;border-left:1px solid #d6dfe3}
+button,input{font:inherit;color:inherit}button{background:none;cursor:pointer;border:0;padding:0;display:inline-flex;justify-content:center;align-items:center;gap:7px;border-radius:7px;transition:background .15s,color .15s,border-color .15s}
+button:disabled,.check.off{cursor:default;opacity:.46}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #6dcbb7;outline-offset:2px}
+[hidden]{display:none!important}i{font-style:normal}svg.icon{width:17px;height:17px;flex:none;display:block}sub,sup{font-size:.72em;line-height:0}
+.wrap{max-width:1316px;margin:auto;width:calc(100% - 84px)}
+header{background:white;border-bottom:1px solid var(--line)}.top,.brand,.actions,.line,h2,.bar,.tabs,.graphTop,#legend,.foot,.check,.chainRow,.control,.setting .line,.routeTop,.example,.summary{display:flex;align-items:center}
+.top{height:70px}.brand{font-weight:730;font-size:24px;letter-spacing:-.9px;line-height:1}.brand>svg{width:35px;height:35px;margin-right:10px}.brand>span{color:var(--teal)}
+.actions{margin-left:auto;gap:12px}.button{height:37px;padding:0 14px;font-size:13px;font-weight:500}.ghost{color:var(--sub)}.ghost:hover,.subtle:hover,#close:hover{background:#edf4f5;color:var(--teal)}
+.primary{background:var(--teal);color:#fff;box-shadow:0 1px 2px #173a3719}.primary:hover{background:#06685f}.primary .icon:last-child{width:14px}
+main.wrap{display:grid;grid-template-columns:292px minmax(0,1fr);gap:22px;margin:26px auto 32px;align-items:start}
+.panel,.overview{border-radius:15px;box-shadow:0 2px 5px #17354105,0 1px 2px #17354103}
+.panel{background:#fff;border:1px solid var(--line)}.configuration,.examples{padding:21px 21px 22px}aside,#results{min-width:0}
+.line,.bar,.graphTop,.example{justify-content:space-between}h2{gap:9px;font-weight:650}h2 .icon{color:var(--teal);width:19px;height:19px}
+.subtle{color:var(--muted);font-size:12.5px;padding:5px 7px;gap:5px;margin-right:-6px}.subtle .icon{width:15px;height:15px}
+.setting{margin-top:22px}.setting .line>span{font-size:12px;color:var(--muted)}.segment,#heads{display:grid;margin-top:10px}
+.segment{grid-template-columns:1fr 1fr;gap:2px;padding:4px;border-radius:9px;background:#edf2f4}
+.segment button{font-size:13px;font-weight:550;min-height:33px;color:var(--sub)}
+.segment button[aria-pressed=true]{color:var(--teal);background:white;box-shadow:0 1px 4px #26434d1c}
+#heads{grid-template-columns:repeat(3,1fr);gap:8px}
+#heads button{font-size:14px;color:#415766;min-height:38px;font-weight:600;border:1px solid #d8e1e5}
+#heads button:hover,#swap:not(:disabled):hover,.control:hover{border-color:#74afa6}
+#heads button[aria-pressed=true]{color:#06776b;background:#e6f6f1;border-color:#128d7f;box-shadow:inset 0 0 0 .3px #128d7f}
+.chainRow{margin-top:10px;gap:9px}.chainInputs{flex:1;min-width:0}
+.control,.popover{position:relative}.control{height:41px;border-radius:8px;border:1px solid #d8e1e5}.control+.error+.control{margin-top:10px}.control:focus-within{border-color:var(--teal);box-shadow:0 0 0 3px #07877513}
+.control.invalid{border-color:var(--red)}.control.disabled input{color:transparent;-webkit-text-fill-color:transparent}.control.disabled:after{content:"无酰基";position:absolute;left:62px;color:#8499a4;font-size:12px;pointer-events:none}.control.disabled{background:#f2f5f6;color:#91a1ac;border-color:#e4eaed}
+.control label{min-width:51px;padding-left:12px;color:var(--sub);font-size:13px;white-space:nowrap}.control input{outline:none;min-width:0;width:100%;border:0;background:transparent;padding:0 0 0 10px;height:22px;border-left:1px solid #e1e9ec;font:600 16px var(--mono)}
+.pick{height:100%;padding:0 9px;color:var(--muted)}.pick:hover{color:var(--teal)}
+#swap{width:31px;height:34px;flex:none;color:var(--sub);border:1px solid #dce5e8}.check{cursor:pointer;font-size:13px;gap:8px;color:var(--sub);margin-top:16px}.check input{accent-color:var(--teal);margin:0;width:15px;height:15px}
+.error{font-size:12px;color:var(--red);margin:5px 0}.menu{min-width:100%;position:absolute;z-index:10;right:0;top:calc(100% + 6px);padding:5px;border-radius:10px;background:#fff;box-shadow:0 9px 30px #0b263020,0 2px 6px #16354111;border:1px solid var(--line)}
+.menu button{padding:9px 12px;white-space:nowrap;justify-content:flex-start;width:100%;font-size:13px}.menu button:hover,.menu .current,.example:hover{background:#eef8f6;color:var(--teal)}.options{display:grid;grid-template-columns:repeat(3,1fr);min-width:212px;max-height:218px;overflow:auto;left:-1px;right:auto}
+.options button{font:14px var(--mono);justify-content:center;padding:8px}.options.above{bottom:calc(100% + 6px);top:auto}
+.examples{margin-top:16px;padding-bottom:12px}.examples h2{font-size:15px;margin-bottom:10px}
+.example{padding:12px 5px;width:100%;border-radius:0;text-align:left;gap:4px;font-size:12px;color:var(--muted)}.example+.example{border-top:1px solid #edf1f3}.example strong{font:600 14px var(--mono);color:var(--ink)}.example .icon{width:14px;margin-left:4px}.example>span{margin-left:auto}
+.overview{position:relative;padding:22px 26px 15px;background:linear-gradient(115deg,#103d44 0%,#102f3b 62%,#142e3f 100%);color:#fff;box-shadow:0 3px 8px #112b3610;--mint:#59e2c1;--violet:#bab5ff;--amber:#ffca76}
+.summary{padding-bottom:20px;border-bottom:1px solid #ffffff22;gap:0}
+.summary>div{min-width:0;flex:1;padding:0 0 0 5%;position:relative}
+.summary .identity{flex:1.26;padding-left:0}
+.summary>div+div:before{content:"";position:absolute;left:0;top:8px;bottom:6px;width:1px;background:#ffffff22}
+.eyebrow,.graphTop{font-size:12px;color:#b8ced3}.eyebrow{margin-bottom:5px}.value,#lipid{line-height:1.3;font-family:var(--sans);font-weight:550;font-size:22px;letter-spacing:.2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#lipid{font-weight:650;display:block;font-size:clamp(21px,2.15vw,29px);letter-spacing:.1px}
+#mass{font-size:25px;font-weight:600}.value small{font-size:13px;color:#c0d5d8;font-weight:400}
+.graphTop{margin-top:16px;flex-wrap:wrap;gap:8px}.graphTop h3{font-size:13px;color:#e9f5f5;font-weight:550}
+#legend{gap:18px;font-size:12px;color:#d2e3e7}
+#legend span{display:flex;align-items:center;gap:6px}#legend span:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mark)}
+.acyl{--mark:var(--mint)}.head{--mark:var(--violet)}.eff{--mark:var(--amber)}
+#graph{position:relative;margin-top:6px;height:128px}#graph svg{overflow:visible;width:100%;height:100%;display:block}
+.tick{font:11.5px var(--mono);fill:#a0bcc4}.peak{cursor:pointer}.peak line,.peak path{stroke:var(--mark)}.peak circle,.peak text{fill:var(--mark)}
+.peak text{font:600 12px var(--mono);letter-spacing:.15px;paint-order:stroke;stroke:#10323b;stroke-width:3px;stroke-linejoin:round}
+.peak:hover,.peak:focus,.peak.hot{--mark:#fff;outline:none}.peak:hover .stick,.peak:focus .stick,.peak.hot .stick{stroke-width:3.5}
+.graphTip{position:absolute;z-index:3;background:#fff;color:var(--ink);box-shadow:0 5px 18px #0002;border:1px solid #dbe6e9;text-align:left;bottom:42px;padding:9px 12px;border-radius:8px;pointer-events:none;max-width:85%;font-size:12.5px}
+.graphTip b{font:600 15px var(--mono);color:var(--teal)}.graphTip p{margin-top:3px}
+.dataPanel{margin-top:18px;overflow:hidden}.bar{min-height:58px;padding:0 24px;border-bottom:1px solid var(--line)}
+.tabs{align-items:stretch;align-self:stretch;gap:28px}.tabs button{font-weight:600;color:var(--sub);border-radius:0;font-size:14px;position:relative;white-space:nowrap}
+.tabs button span{padding:1px 6px;border-radius:6px;background:#eef2f4;color:#687e88;font-size:11px;line-height:1.6;font-weight:600}
+.tabs button[aria-selected=true]{color:var(--teal)}.tabs button[aria-selected=true]:after{content:"";height:3px;position:absolute;bottom:-1px;left:0;right:0;background:var(--teal);border-radius:4px 4px 0 0}
+.tabs button[aria-selected=true] span{background:#dff4ee;color:var(--teal)}
+.route{background:#edf8f5;margin:16px 22px;border-radius:9px;color:#255e5a;font-size:13px}.routeTop{justify-content:flex-start;flex-wrap:wrap;padding:12px 14px;gap:7px 11px;width:100%;text-align:left}
+.routeTop>.icon:first-child{color:#138b7b;width:18px;height:18px}.routeTop>.icon:last-child{margin-left:auto;width:15px}.routeTop[aria-expanded=true]>.icon:last-child{transform:rotate(180deg)}
+.routeTop b i{font-weight:500;font-size:12px}.graphTip hr{border:0;border-top:1px solid var(--line);margin:6px 0}.routeTop strong{color:#056d63;font:700 16px var(--mono)}.routeTop .caption{font-size:12px;line-height:1.55;padding:0 10px;border-left:1px solid #bcded6}.routeIon{display:inline-flex;align-items:baseline;gap:10px;white-space:nowrap}
+.routeBody{padding:0 14px 12px;line-height:1.8;overflow-wrap:anywhere}.routeBody p{margin-top:5px}
+.tableWrap{overflow:auto}table{border-collapse:collapse;text-align:left;width:100%;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--muted);background:#f6f8fa;font-size:12px;padding:10px 12px}td{padding:12px;line-height:1.6}th:first-child,td:first-child{padding-left:24px}th:last-child,td:last-child{padding-right:23px;text-align:right}
+.num{text-align:right}.ionFormula{font-size:14px;letter-spacing:.05px}.numeric{font:14px var(--mono);color:#506572}
+td.mz button{font:600 16px var(--mono);color:#077c70;gap:11px}td.mz .icon{width:13px;height:13px;color:#849aa3}
+th:last-child{padding-right:46px}.dataRow{border-top:1px solid #edf1f3;cursor:pointer}
+.dataRow:first-child{border:0}.dataRow:hover,.dataRow.selected,.calc{background:#f3faf8}
+.dataRow.divider{border-top:1px solid #d7e3e5}.dataRow.expanded .mz .icon{transform:rotate(180deg)}.calc td{white-space:normal;text-align:left;line-height:1.85;font-size:13px;padding:10px 24px 14px;color:#3c6062;border-top:1px dashed #dceae6;overflow-wrap:anywhere}
+.calc code,.routeBody code{color:#17645f;font:13px var(--mono)}.tag,.mode{font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:#e5f6f2;color:#13776d;display:inline-block}
+.tag{font:600 14px var(--mono)}.tag.b,.mode.pos{color:#455eae;background:#edf1fc}
+.chainId{font-size:12px;color:var(--sub);margin-right:6px}.note{font-size:12px;color:#617784;margin-left:8px}.weak{color:#956118;background:#fff6de;border-radius:5px;font-size:11.5px;display:inline-block;margin-left:7px;padding:1px 6px}
+thead+tbody tr:first-child th{border-top:none}.emptyCell{color:#94a6af}.notes{color:#556f77;border-top:1px solid #e9eef0;padding:13px 23px;background:#fafcfc;font-size:13px}.notes p+p{margin-top:6px}
+.foot{gap:6px;color:var(--muted);font-size:12px;margin:13px 2px 0}.foot .icon{width:14px;height:14px}
+#empty{padding:80px 24px;text-align:center}#empty h2{justify-content:center;margin:12px 0 8px}#empty p{color:var(--muted)}#empty .icon{margin:auto;width:36px;height:36px;color:#6b948c}
+#overlay{position:fixed;inset:0;z-index:20;background:#102d3a66;display:flex;justify-content:center;align-items:center;padding:18px}
+.modal{width:620px;max-height:88vh;overflow:auto;box-shadow:0 16px 64px #102d3a33}.modal>.line{position:sticky;top:0;background:white;z-index:1;padding:17px 24px;border-bottom:1px solid var(--line)}
+#close{height:30px;width:30px}.instructions{padding:2px 24px 24px;color:var(--sub);line-height:1.85;font-size:14px}.instructions h3{color:var(--ink);margin-top:16px}.instructions p{margin-top:6px}#atoms{background:var(--bg);display:grid;grid-template-columns:repeat(2,1fr);padding:10px 14px;border-radius:8px;margin:10px 0;font:13px/1.9 var(--mono)}
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;border-radius:9px;z-index:99;padding:11px 20px;box-shadow:0 6px 20px #132d3722}
+@media(min-width:1500px){.wrap{max-width:1352px}main.wrap{grid-template-columns:312px minmax(0,1fr)}.configuration,.examples{padding-left:24px;padding-right:24px}td{padding-top:14px;padding-bottom:14px}}
+@media(max-width:1140px){.wrap{width:calc(100% - 42px)}main.wrap{grid-template-columns:256px minmax(0,1fr);gap:16px;margin-top:18px}.configuration,.examples{padding:17px}.example{font-size:11.5px}.example strong{font-size:13px}.example .icon{display:none}.overview{padding:19px 20px 12px}.summary>div{padding-left:4%}.summary .identity{flex:1.35}.tabs{gap:21px}.route{margin:14px}.bar{padding:0 17px}.routeTop{gap:6px 8px}.routeTop .caption{padding:0 7px}td,th{padding-left:8px;padding-right:8px}th:first-child,td:first-child{padding-left:16px}td:last-child{padding-right:16px}th:last-child{padding-right:40px}.ionFormula{font-size:13px}.value{font-size:20px}#mass{font-size:22px}.tag{font-size:13px}}
+@media(max-width:940px){.wrap{width:calc(100% - 32px)}main.wrap{display:block;margin-top:16px}.examples{display:none}.configuration{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);gap:18px 20px;margin-bottom:15px}.configuration>.line{grid-column:1/-1}.setting{margin:0}.chainRow{margin-top:8px}.control{height:36px}.check{margin-top:9px}.segment{grid-template-columns:1fr}.segment button{height:36px}#heads button{min-height:40px}.setting .line>span{font-size:11.5px}.summary .identity{flex:1.2}.top{height:62px}.chainInputs .control label{min-width:43px;padding-left:8px}.control input{padding-left:7px}.pick{padding:0 6px}}
+@media(max-width:720px){h1{font-size:13px;letter-spacing:0;margin-left:12px;padding-left:12px}.actions{gap:4px}.ghost span{display:none}.brand{font-size:21px}.brand>svg{width:30px;height:30px;margin-right:7px}.button{padding:0 10px}.configuration{grid-template-columns:1fr 1.15fr;gap:13px 18px}.chainSet{grid-column:1/-1}.chainInputs{display:grid;grid-template-columns:1fr 1fr;gap:8px 15px}.chainInputs .control{margin:0!important}.control:nth-of-type(2){grid-column:2;grid-row:1}.error{grid-column:1/-1}#optionsB{left:auto;right:0}.check{margin-top:12px}.setting .line>span{font-size:12px}.graphTop{margin-top:12px}.summary>div{padding-left:3%}.summary .identity{flex:1.4}.summary{padding-bottom:14px}.value,#lipid,#mass{font-size:18px}.tabs{gap:17px}.bar{min-height:53px}.tabs button{gap:4px}.routeTop .caption{display:none}#copy span{display:none}.tabs button{font-size:13px}.overview{padding:17px 16px 11px}.graphTop h3,#legend{font-size:12px}#legend{gap:12px}.foot{align-items:flex-start}.foot .icon{margin-top:2px}}
+@media(max-width:560px){.wrap{width:calc(100% - 24px)}.top{height:56px}h1{display:none}.configuration{display:block;padding:14px 16px 16px}.setting{margin-top:12px}.segment{grid-template-columns:1fr 1fr;padding:3px}.segment button{height:32px;min-height:32px}.segment,#heads{margin-top:6px}#heads{grid-template-columns:repeat(6,1fr);gap:5px}#heads button{font-size:13px;min-height:33px}.chainRow{gap:7px}.chainInputs{gap:7px}.chainInputs .control label{min-width:38px;font-size:12px;padding-left:6px}.control input{font-size:15px;padding-left:6px}.pick{padding:0 5px}#swap{width:27px}.check{margin-top:10px}.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}.summary .identity{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:6px}.identity .eyebrow{margin:0}.summary>div:nth-child(2){padding:0}.summary>div:nth-child(2):before{display:none}.summary>div:last-child{padding-left:12%}.eyebrow{font-size:11.5px;margin-bottom:3px}#lipid{font-size:21px}.graphTop{display:block}.graphTop h3{margin-bottom:7px}.graphTop #legend{font-size:11.5px;gap:14px}#graph{height:118px}.dataPanel{margin-top:14px}.bar{padding:0 12px}.tabs{gap:14px}.tabs button{font-size:13px}.tabs button span{font-size:10.5px;padding:0 4px}.route{margin:10px}.routeTop{font-size:12px;gap:5px 7px;padding:10px}.routeTop strong{font-size:14px}.routeTop>.icon:first-child{display:none}#tablePanel .tableWrap{overflow:visible}table,tbody{display:block;white-space:normal}thead{display:none}.dataRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:5px 9px;padding:11px 13px}.dataRow td,.dataRow td:first-child,.dataRow td:last-child{padding:0}.dataRow .kind{grid-column:2;grid-row:1;overflow-wrap:anywhere}.dataRow .mz{grid-column:3;grid-row:1}.dataRow .form{grid-row:2;grid-column:1/3}.dataRow .loss{grid-column:3;grid-row:2;font-size:12px}.loss:before{content:attr(data-mobile);font:11px var(--sans);color:var(--muted)}.dataRow .tag{padding:2px 5px}.dataRow .chainId{font-size:11px;margin-right:3px}.dataRow .form{color:#617887;font-size:12.5px}.dataRow .note,.weak{display:block;margin:3px 0 0;width:fit-content}.dataRow td.mz button{gap:3px;font-size:15px}.calc,.calc td{display:block}.calc td{padding:10px 14px!important}.notes{padding:12px 14px}#atoms{font-size:12px;padding:8px;grid-template-columns:1fr}.modal>.line{padding:13px 18px}.instructions{padding:3px 18px 18px}.foot{font-size:11.5px}.peak text{font-size:11px}}
+@media(max-width:380px){.tabs button span{display:none}.tabs{gap:18px}.identity .eyebrow{display:none}.summary .identity{display:block}.control input{font-size:14px}.chainInputs .control label{min-width:34px;padding-left:4px;font-size:11px}.configuration{padding:12px}.pick .icon{width:13px}.dataRow{gap:6px}.routeTop>.icon:last-child{display:none}.routeIon{gap:6px}.value,#mass{font-size:16px}}
+@media(max-width:720px){.control.disabled:after{left:51px}}@media(max-width:380px){.control.disabled:after{left:40px;font-size:11px}.routeTop b i{display:none}}
+
+#family{margin-top:16px}#family button[aria-pressed=true]{background:var(--teal);color:white}#family+.setting{margin-top:16px}
+#spHelp{font-size:12px;color:var(--muted);line-height:1.8;margin-top:12px}#spHelp span{display:block;margin-top:4px}
+.sp .control label{min-width:65px}.sp .control.disabled:after{left:76px}.sp .options{width:100%;grid-template-columns:repeat(3,1fr)}.sp .options button{font-size:13px;padding:9px 4px}
+.sp #lipid{font-size:clamp(19px,1.75vw,25px);overflow-wrap:normal;word-break:normal}
+.sp .summary .identity{flex:1.52;padding-right:10px}.sp .tabs{gap:21px}.sp .routeTop{line-height:1.7}
+.sp .kind .note{white-space:normal}.sp #heads{grid-template-columns:repeat(3,1fr)}
+.sp .notes p{line-height:1.7}.sp .example strong{font-size:13px}
+.sp .graphTip{max-width:min(320px,83%)}.sp .tabs button{gap:5px}
+.sp .bar{gap:10px}.sp .routeTop .caption{display:none}
+@media(max-width:1140px){.sp .tabs{gap:15px}.sp .tabs button{font-size:13px}.sp #copy span{display:none}.sp #lipid{font-size:19px}.sp .summary>div{padding-left:3%}.sp .summary .identity{padding-left:0}.sp .example{flex-wrap:wrap}}
+@media(max-width:940px){#family{grid-column:1/-1;margin-top:0;grid-template-columns:1fr 1fr}#family+.setting{margin:0}.sp .configuration{grid-template-columns:1fr 1.3fr}.sp #spHelp{font-size:12px;line-height:1.6}.sp #heads{margin-top:16px}.sp #heads button{min-height:45px}.sp .control label{min-width:60px}.sp .control.disabled:after{left:70px}}
+@media(max-width:720px){.sp .configuration{grid-template-columns:1fr}.sp #heads{margin-top:6px}.sp #heads button{min-height:34px}.sp .tabs{gap:11px}.sp .control{height:41px}.sp .options{min-width:192px}.sp .tabs button{gap:3px}.sp #spHelp span{display:inline}.sp .control label{min-width:53px}.sp .control.disabled:after{left:61px}}
+@media(max-width:560px){#family{margin:10px 0 12px}.sp .bar{padding:0 10px}.sp .tabs button span{display:none}.sp .tabs{justify-content:space-between;flex:1}.sp .tabs button{font-size:13px}.sp .summary .identity{padding:0}.sp .summary .identity .eyebrow{font-size:11px}.sp .control input{font-size:14px}.sp .chainInputs{grid-template-columns:.91fr 1.09fr;gap:7px}.sp .control label{min-width:47px;padding-left:6px}.sp .control.disabled:after{left:55px}.sp .control:first-child label{min-width:36px}.sp .summary>div:nth-child(2){padding-left:0}.sp .summary>div:last-child{padding-left:10%}.sp .note{font-size:11px}.sp .dataRow .weak{white-space:normal}.sp .options button{padding:10px 3px}}
+@media(max-width:380px){.sp .tabs{gap:7px}.sp .tabs button{font-size:12px}.sp .control input{font-size:13px}.sp .control label{min-width:42px}.sp .control:first-child label{min-width:33px}.sp .bar{gap:5px}}
+
+#bondGroup{grid-template-columns:.8fr 1.15fr 1.15fr;margin-top:7px}#bondGroup button{font-size:12px;white-space:nowrap}
+#bondHelp{font-size:12px;margin-top:7px;line-height:1.7;color:var(--sub)}
+#precursorControl{display:flex;align-items:center;gap:10px 14px;background:#edf8f5;margin:15px 20px;border-radius:9px;padding:12px 14px;color:#205b55;flex-wrap:wrap}
+#precursorControl label{font-weight:600;font-size:13px}
+#precursor{font:600 14px var(--mono);background:white;border:1px solid #add8d1;border-radius:7px;color:#076e64;max-width:100%;min-width:235px;padding:8px 10px}
+#precursor:focus-visible{outline:2px solid #0f9f8c}
+#routeHint{font-size:12.5px;color:#3d6868}#routeHint b{font:600 14px var(--mono)}
+#routeHint .formula{white-space:nowrap}
+#productTab{font-weight:650}.noPeaks{text-align:center;color:#c5dce1;line-height:1.8;padding-top:38px;font-size:14px}
+#tablePanel.product .kind{white-space:normal;line-height:1.6;max-width:255px}
+#tablePanel.product .kind .note{display:block;margin:3px 0 0;font-size:12px}
+#tablePanel.product .tag{white-space:nowrap}.emptyData{color:#536b73;padding:14px 22px 25px;line-height:1.9}
+#bondSetting+.chainSet{margin-top:17px}.configuration .setting{margin-top:17px}.configuration{padding-bottom:18px}
+#exportMenu{min-width:178px}.sp .tabs{gap:18px}.sp .tabs button{font-size:13px}
+@media(max-width:1140px){.sp .tabs{gap:13px}.tabs{gap:16px}.tabs button{font-size:13px}.sp .tabs button span{display:none}#copy span{display:none}#precursorControl{margin:13px 15px}#precursorControl #routeHint{font-size:12px}}
+@media(min-width:721px) and (max-width:940px){body:not(.sp) .configuration{grid-template-columns:1fr 1fr}.configuration .setting,#bondSetting+.chainSet{margin:0}#bondGroup{grid-template-columns:1fr 1fr 1fr}.sp #bondSetting+.chainSet{margin:0}}
+@media(max-width:720px){.configuration .setting,#bondSetting+.chainSet{margin-top:10px}#bondSetting{grid-column:1/-1}.tabs button span{display:none}.tabs,.sp .tabs{gap:14px}.bar{padding:0 12px}.sp .tabs button{font-size:12.5px}#precursorControl{margin:10px;padding:10px 12px;gap:7px 10px}#precursor{font-size:13px;min-width:0;flex:1}#precursorControl label{font-size:12px}}
+@media(max-width:560px){.tabs,.sp .tabs{justify-content:flex-start;gap:15px;flex-wrap:wrap;align-items:stretch}.sp .tabs{gap:7px 13px}.sp .bar{padding:0 11px}.sp .tabs button,.tabs button{font-size:12px;min-height:38px}.bar{min-height:47px;gap:9px}.sp .tabs button span{display:none}#precursor{width:100%;padding:8px 5px}#precursorControl label{flex-basis:auto}#tablePanel.product .kind{font-size:12px}#tablePanel.product .tag{font-size:12px}.sp .bar:has(#headTab:not([hidden])) .tabs{display:grid;grid-template-columns:repeat(3,auto);gap:0 18px}.sp .bar:has(#headTab:not([hidden])){padding:4px 12px}.sp .bar:has(#headTab:not([hidden])) .tabs button{justify-content:center}.sp .bar:has(#headTab:not([hidden])) .tabs button[aria-selected=true]:after{bottom:2px}}
+@media(max-width:390px){.tabs,.sp .tabs{gap:8px}.tabs button,.sp .tabs button{font-size:11.5px}.bar{padding:0 9px}#precursorControl{display:block}#precursor{margin:5px 0}#routeHint{display:block}.sp .bar:has(#headTab:not([hidden])) .tabs{gap:0 10px}}
+
+.ead-controls{margin:14px 20px 12px;padding:14px;border:1px solid #d8ebe7;border-radius:10px;background:#f3faf8}
+.ead-fields{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+.ead-fields label,.ead-spectrum{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--sub);min-width:0}
+.ead-fields input,.ead-fields select,.ead-spectrum textarea{border:1px solid #c8d9dc;border-radius:7px;padding:7px 9px;background:#fff;color:var(--ink);font:13px var(--mono);max-width:100%}
+.ead-fields input{width:106px}.ead-fields select{font-family:var(--sans);min-width:105px}
+.ead-input-tip,#eadNotice,#eadImportStatus{font-size:12px;color:var(--sub);margin-top:9px}
+#eadNotice:empty,#eadImportStatus:empty{display:none}
+#eadImport{margin-top:12px;border-top:1px solid #d7e8e6;padding-top:8px}
+#eadImport summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--teal)}
+.ead-spectrum{margin:9px 0}.ead-spectrum textarea{width:100%;resize:vertical}
+.ead-actions{display:flex;gap:7px 12px;align-items:center;flex-wrap:wrap;margin-top:11px}
+.ead-file{font-size:12px}.ead-file input{display:block;font-size:12px;max-width:100%}
+.ead-geometry{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-top:9px}
+.ead-geometry>div{display:grid;gap:2px;padding:7px 9px;border:1px solid #dcebe8;background:white;border-radius:7px;font-size:12px}
+.ead-geometry small{color:var(--muted)}#eadGeometry{font-size:12px}
+.ead-match{display:block;font-size:11px;color:#745316}.tabs:has(#eadTab[aria-selected=true]) button span{display:none}
+@media(max-width:1140px){.sp .tabs{gap:10px}.sp .tabs button{font-size:12px}}
+@media(max-width:560px){.ead-controls{margin:10px;padding:10px}.ead-fields{display:grid;grid-template-columns:1fr 1fr}.ead-fields input,.ead-fields select{width:100%;min-width:0}.ead-input-tip{overflow-wrap:anywhere}.ead-geometry{grid-template-columns:1fr}.tabs,.sp .tabs{gap:6px 10px}.dataRow .form{align-self:end}.dataRow .ead-match{font-size:10px}#eadTab:after{bottom:2px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#087e74"/><path d="M7 28h26M10 24v-5m5 5V12m5 12v-8m5 8V8m5 16v-4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/></svg>Lipid<span>MS</span></div>
+<h1>甘油磷脂与鞘脂质谱计算器</h1>
+<div class="actions"><a id="mzmlLink" class="button ghost" href="http://127.0.0.1:8765/mzml">mzML 分析</a><button id="guide" class="button ghost" aria-label="计算说明"><i data-i="book"></i><span>计算说明</span></button>
+<div class="popover"><button class="button primary" id="export" aria-expanded="false" aria-controls="exportMenu"><i data-i="download"></i>导出结果<i data-i="down"></i></button>
+<div id="exportMenu" class="menu" hidden><button id="eadCSV" hidden>EAD 碎片 · CSV</button><button id="eadJSON" hidden>EAD 数据 · JSON</button><button id="pathCSV">当前母离子 · CSV</button><button id="csv">全部结果 · CSV</button><button id="json">结构化数据 · JSON</button></div></div>
+</div></div></header>
+<main class="wrap">
+<aside>
+<section class="panel configuration">
+<div class="line"><h2><i data-i="sliders"></i>分子设置</h2><button id="reset" class="subtle"><i data-i="reset"></i>重置</button></div>
+<div id="family" class="segment" role="group" aria-label="脂质大类"><button id="familyGP" aria-pressed="true">甘油磷脂</button><button id="familySP" aria-pressed="false">鞘脂</button></div>
+<div id="gpSetting" class="setting"><h3>脂质类型</h3>
+<div class="segment" role="group" aria-label="脂质类型"><button id="gp" aria-pressed="true">双酰基 GP</button><button id="lyso" aria-pressed="false">单酰基 Lyso</button></div></div>
+<div class="setting"><div class="line"><h3 id="headTitle">头基类型</h3><span id="fullName"></span></div>
+<div id="heads" role="group" aria-label="选择脂质类别"></div></div>
+<div class="setting" id="bondSetting"><div class="line"><h3>sn-1 键型</h3><span id="bondName">酯键</span></div>
+<div class="segment" id="bondGroup" role="group" aria-label="sn-1 键型"><button data-bond="acyl">酯键</button><button data-bond="ether">O- 烷基醚</button><button data-bond="vinyl-ether">P- 烯基醚</button></div>
+<p id="bondHelp" hidden></p></div>
+<div class="setting chainSet">
+<div class="line"><h3 id="chainTitle">脂肪酰基链</h3><span id="chainFormat">碳数 : 双键数</span></div>
+<div class="chainRow">
+<div class="chainInputs">
+<div class="control"><label for="first" id="aLabel">链 A</label><input id="first" value="16:0" aria-describedby="errA" spellcheck="false" autocomplete="off" placeholder="如 16:0"><button class="pick" aria-label="选择第一条常用链" aria-expanded="false" aria-controls="optionsA" data-for="first"><i data-i="down"></i></button>
+<div class="options menu" id="optionsA" hidden></div></div><p class="error" id="errA" role="alert" hidden></p>
+<div class="control"><label for="second" id="bLabel">链 B</label><input id="second" value="18:1" aria-describedby="errB" spellcheck="false" autocomplete="off" placeholder="如 18:1"><button class="pick" aria-label="选择第二条常用链" aria-expanded="false" aria-controls="optionsB" data-for="second"><i data-i="down"></i></button>
+<div class="options menu" id="optionsB" hidden></div></div><p class="error" id="errB" role="alert" hidden></p>
+</div>
+<button id="swap" title="交换两条酰基链" aria-label="交换两条酰基链"><i data-i="swap"></i></button>
+</div>
+<p id="spHelp" hidden>LCB 前缀 m、d、t 分别代表 1、2、3 个羟基。<span id="hydroxyHelp">α-羟基酰基可填 h16:0 或 16:0(2OH)。</span></p>
+<label class="check"><input type="checkbox" id="ordered">按 sn-1 / sn-2 位次输入</label>
+</div>
+</section>
+<section class="panel examples"><h2><i data-i="flask"></i>示例分子</h2>
+<div id="examples"></div></section>
+</aside>
+<div id="empty" class="panel" hidden><i data-i="flask"></i><h2>请检查链的输入</h2><p>输入有效的碳数和双键数后，计算结果会自动更新。</p></div>
+<div id="results">
+<section class="overview">
+<div class="summary" aria-live="polite">
+<div class="identity"><div class="eyebrow" id="classLabel"></div><h2 id="lipid"></h2></div>
+<div><div class="eyebrow">中性分子式</div><div class="value" id="formula"></div></div>
+<div><div class="eyebrow">单同位素质量</div><div class="value"><span id="mass"></span> <small>Da</small></div></div>
+</div>
+<div class="graphTop"><h3 id="graphTitle">ESI− 理论峰位</h3><div id="legend">
+<span class="acyl">酰基碎片</span><span class="head">头基碎片</span><span class="eff">有效母离子</span>
+</div></div>
+<div id="graph" role="group" aria-label="负离子模式理论峰位图，横轴为质荷比，线高不代表丰度"></div>
+<div class="graphTip" id="graphTip" hidden></div>
+</section>
+<section class="panel dataPanel">
+<div class="bar">
+<div class="tabs" role="tablist" aria-label="质谱结果">
+<button id="eadTab" role="tab" aria-controls="tablePanel" data-tab="ead" aria-selected="false">EAD</button>
+<button id="productTab" role="tab" aria-controls="tablePanel" data-tab="product" aria-selected="false">MS² 碎片 <span></span></button>
+<button id="lcbTab" role="tab" aria-controls="tablePanel" data-tab="lcb" aria-selected="false" hidden>长链碱基 <span></span></button>
+<button id="acylTab" role="tab" aria-controls="tablePanel" data-tab="acyl" aria-selected="true">酰基碎片 <span></span></button>
+<button id="msTab" role="tab" aria-controls="tablePanel" data-tab="ms" aria-selected="false">母离子 <span></span></button>
+<button id="headTab" role="tab" aria-controls="tablePanel" data-tab="head" aria-selected="false">头基碎片 <span></span></button>
+</div>
+<button id="copy" class="subtle" aria-label="复制当前表格" title="复制当前表格"><i data-i="copy"></i><span>复制表格</span></button>
+</div>
+<section id="eadControls" class="ead-controls" aria-label="EAD 设置" hidden>
+  <div class="ead-fields">
+    <label>母离子<select id="eadAdduct"><option value="H">[M+H]+</option><option value="Na">[M+Na]+</option></select></label>
+    <label id="eadSnWrap" hidden>单链占据位点<select id="eadSn"><option value="">未知 · 两种假设</option><option value="1">sn-1</option><option value="2">sn-2</option></select></label>
+    <label>碎片范围<select id="eadLayer"><option value="">全部</option><option value="diagnostic">头基与骨架</option><option value="ladder">碳链阶梯</option><option value="triplet">烯丙位三联峰</option></select></label>
+    <label id="eadHypWrap" hidden>区域异构体<select id="eadHyp"></select></label>
+  </div>
+  <p class="ead-input-tip">EIEIO 理论裂解范围 10–20 eV。双键可直接写在链上，例如 <code>18:2(9Z,12Z)</code>、<code>18:1(n-9E)</code> 或 <code>d18:1(4E)</code>。</p>
+  <details id="eadImport"><summary>导入实测峰并计算 D̄</summary>
+    <label class="ead-spectrum">实测峰列表<textarea id="eadSpectrum" rows="4" placeholder="m/z,intensity&#10;599.4500,1200"></textarea></label>
+    <div class="ead-fields ead-params">
+      <label>容差<input id="eadTolerance" type="number" value="10" min="0" step="any"></label>
+      <label>单位<select id="eadUnit"><option>ppm</option><option>Da</option></select></label>
+      <label>电子能量 (eV)<input id="eadEnergy" type="number" value="10" min="0" step="any"></label>
+      <label>最低峰强度<input id="eadMin" type="number" value="0" min="0" step="any"></label>
+    </div>
+    <div class="ead-actions"><label class="ead-file">选择 CSV / TSV / 文本<input id="eadFile" type="file" accept=".csv,.tsv,.txt,text/plain,text/csv"></label><button id="eadMatch" class="button primary">匹配峰</button><button id="eadClear" class="button ghost">清空实测数据</button></div>
+    <p class="ead-input-tip">D̄ 使用甲基侧烯丙位的两个实测峰，构型判别适用能量 6–16 eV。</p>
+    <p id="eadImportStatus" role="status"></p>
+    <div id="eadGeometry"></div>
+  </details>
+  <p id="eadNotice" role="status"></p>
+</section>
+<div id="precursorControl" hidden><label for="precursor">选择母离子</label><select id="precursor"></select><span id="routeHint"></span></div>
+<div id="tablePanel" role="tabpanel" aria-labelledby="acylTab"></div>
+</section>
+<p class="foot"><i data-i="info"></i>均为单电荷理论值，峰线高度不表示丰度。选择表格行可查看计算过程。</p>
+</div>
+</main>
+<div id="overlay" hidden>
+<section class="panel modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+<div class="line"><h2 id="guideTitle">计算说明</h2><button id="close" aria-label="关闭"><i data-i="close"></i></button></div>
+<div class="instructions">
+<h3>EAD · EIEIO</h3><p>选择 H 或 Na 加合物，按头基、区域异构体、LCB、碳链阶梯和烯丙位三联峰查看理论离子。奇电子由原子组成与电荷计算。实测峰支持两列 CSV、TSV 或空格文本。D̄ 判别使用 6–16 eV 的实测峰对。HexCer 和 LacCer 的碱基裂解保留完整糖基。</p>
+<h3>按母离子查看 MS²</h3><p>在“MS² 碎片”页选择加合物。图表只显示该母离子对应的理论候选。其他页签提供跨母离子的汇总。中性丢失按当前步骤计量，展开表格行可查看实际起点。未配置的通道不显示推测峰。</p>
+<p>H⁺ 和 NH₄⁺ 分支列出酰基或酰胺正离子。Li⁺、Na⁺、K⁺ 分支按不同金属计算头基峰，协同丢失按头基的中性金属盐加脂肪酸或烯酮建模。O- 的 R₁⁺ 按烷基正离子计，P- 的脂肪醇按烯基醚链净增量加 H₂O 计。PA 没有额外的头基醇，只扣除链醇。组合峰是元素守恒下的理论候选，需结合标准品验证。</p>
+<p>PC、LPC 和 SM 可直接选择 [M−CH₃]⁻，此时不再脱甲基。选择甲酸根、乙酸根或氯离子加合物时，分别先丢失甲酸甲酯、乙酸甲酯或氯甲烷。胆碱断裂和脂肪酸组合丢失以表中标明的起点计算。</p>
+<h3>鞘脂</h3><p>SPH 使用游离长链碱基（LCB）。Cer 在 LCB 的氨基上接入一条脂肪酸并脱水。SM 在 Cer 上再加 C₅H₁₂NO₃P。输入 d18:1、t18:0 或 m18:1 等碱基，N-酰基可写成 16:0、h16:0 或 16:0(2OH)。α-羟基酰基额外计入一个氧。</p>
+<p>SPH 和 Cer 的母离子页还列出源内脱水峰。LCB 脱水次数受羟基数限制。N-酰基页按附件的 S、T、U 编号列出理论组成，Cer 从 [M−H]⁻ 丢失烯酮或酰胺，SM 从 [M−CH₃]⁻ 计算。鞘脂图显示当前页签的离子，选择峰位可定位重合记录。</p>
+<h3>甘油磷脂</h3><p>支持 PA、PC、PE、PG、PI、PS 的普通酯键型分子及相应溶血形式。输入 C:D，例如 18:1。碳数至少为 2，双键数从 0 到 ⌊C/2⌋ − 1。首链支持 O- 烷基醚和 P- 烯基醚，可直接输入 O-16:0 或 P-18:0。P- 后的双键数不包含乙烯基醚固有的双键。醚链不生成羧酸根、酰基正离子、脂肪酸或烯酮丢失。暂不支持氧化修饰。</p>
+<p>双链默认用下划线连接，表示位次未知。已知 sn 位次时，勾选后用斜线连接。相同组成的链各保留一份记录。图中相同 m/z 只标一个位置，选中后可查看各项归属。</p>
+<h3>精确质量</h3><p>甘油磷脂以甘油磷酸骨架 C₃H₉O₆P 加上头基净增量，酯链按脂肪酸减水计入。O- 链比相同 C:D 的酯链多 H₂、少 O，P- 链比酯链少 O。单电荷正离子减一个电子，负离子加一个电子，中性丢失不计电子。所有运算以 10⁻⁸ Da 为单位，最后四舍五入到小数点后四位。</p>
+<div id="atoms"></div>
+<h3>负离子模式的有效母离子</h3><p>PA、PE、PG 和 PI 直接从 [M−H]⁻ 丢失脂肪酸或烯酮。PC 以去甲基化离子 [M−CH₃]⁻ 为酰基丢失起点。PS 主路径先失去 C₃H₅NO₂，同时列出直接路径。溶血形式沿用各自头基的路径。</p>
+<p>羧酸根由游离脂肪酸去质子得到。碳数至少为 20 且双键数至少为 4 时，再列出羧酸根失去 CO₂ 的理论碎片。中性丢失用 Da 表示，产物栏显示剩余离子的 m/z。实际峰强受碰撞条件和仪器影响。</p>
+<h3>头基离子校核</h3><p>PC 和 SM 的去甲基化磷酸胆碱为 C₄H₁₁NO₄P⁻（168.0431）。PI 的甘油磷酸肌醇阴离子及其脱一至三分子水的产物依次为 333.0592、315.0487、297.0381、279.0275。所有数值均按元素组成计算。</p>
+<h3>导出和复制</h3><p>“复制表格”仅复制当前页签。CSV 汇总全部路径和表格，JSON 还包含原始精度值及每条酰基的分组数据。所有计算和导出均在本地完成。</p>
+</div></section></div>
+<div id="toast" role="status" hidden></div>
+<script id="rules" type="application/json">{"masses": {"C": "12.00000000", "H": "1.00782503", "N": "14.00307400", "O": "15.99491462", "P": "30.97376200", "Na": "22.98976928", "K": "38.96370649", "e": "0.00054858", "Li": "7.01600344", "Cl": "34.96885268", "S": "31.97207117"}, "core": "C3H9O6P", "route_losses": {"demethylated": "CH3", "serine": "C3H5NO2"}, "adducts": {"H": {"label": "[M+H]+", "z": 1, "delta": "H"}, "Na": {"label": "[M+Na]+", "z": 1, "delta": "Na"}, "K": {"label": "[M+K]+", "z": 1, "delta": "K"}, "NH4": {"label": "[M+NH4]+", "z": 1, "delta": "NH4"}, "-H": {"label": "[M-H]-", "z": -1, "delta": "-H"}, "HCOO": {"label": "[M+HCOO]-", "z": -1, "delta": "CHO2"}, "CH3COO": {"label": "[M+CH3COO]-", "z": -1, "delta": "C2H3O2"}, "Li": {"label": "[M+Li]+", "z": 1, "delta": "Li"}, "Cl": {"label": "[M+Cl]-", "z": -1, "delta": "Cl"}, "-CH3": {"label": "[M-CH3]-", "z": -1, "delta": "-CH3", "choline": true}}, "heads": {"PC": {"name": "磷脂酰胆碱", "delta": "C5H11N", "route": "demethylated", "diagnostics": [{"name": "磷酸胆碱", "formula": "C5H15NO4P", "z": 1}, {"name": "磷酸胆碱 + C₂O", "formula": "C7H15NO5P", "z": 1}, {"name": "磷酸胆碱 + C₂H₂O", "formula": "C7H17NO5P", "z": 1}, {"name": "胆碱", "formula": "C5H14NO", "z": 1}, {"name": "脱水胆碱", "formula": "C5H12N", "z": 1}, {"name": "环状磷酸钠碎片", "formula": "C2H5O4PNa", "z": 1, "precursor": "Na"}, {"name": "去甲基化脱水甘油磷酸胆碱", "formula": "C7H15NO5P", "z": -1}, {"name": "去甲基化甘油磷酸胆碱", "formula": "C7H17NO6P", "z": -1}, {"name": "去甲基化磷酸胆碱", "formula": "C4H11NO4P", "z": -1}], "losses": [{"name": "丢失三甲胺", "formula": "C3H9N", "precursor": "Na"}]}, "PE": {"name": "磷脂酰乙醇胺", "delta": "C2H5N", "route": "direct", "diagnostics": [{"name": "磷酸乙醇胺", "formula": "C2H7NO4P", "z": -1}, {"name": "脱水甘油磷酸乙醇胺", "formula": "C5H11NO5P", "z": -1}, {"name": "甘油磷酸乙醇胺", "formula": "C5H13NO6P", "z": -1}], "losses": [{"name": "丢失磷酸乙醇胺", "formula": "C2H8NO4P", "precursor": "H"}]}, "PA": {"name": "磷脂酸", "delta": "", "route": "direct", "diagnostics": [{"name": "环状甘油磷酸", "formula": "C3H6O5P", "z": -1}, {"name": "甘油磷酸", "formula": "C3H8O6P", "z": -1}, {"name": "偏磷酸根", "formula": "PO3", "z": -1}, {"name": "磷酸二氢根", "formula": "H2PO4", "z": -1}], "losses": [{"name": "丢失磷酸", "formula": "H3PO4", "precursor": "H"}]}, "PG": {"name": "磷脂酰甘油", "delta": "C3H6O2", "route": "direct", "diagnostics": [{"name": "脱水双甘油磷酸", "formula": "C6H12O7P", "z": -1}, {"name": "双甘油磷酸", "formula": "C6H14O8P", "z": -1}, {"name": "环状甘油磷酸", "formula": "C3H6O5P", "z": -1}, {"name": "甘油磷酸", "formula": "C3H8O6P", "z": -1}, {"name": "双甘油磷酸脱两分子水", "formula": "C6H10O6P", "z": -1}, {"name": "双甘油磷酸脱三分子水", "formula": "C6H8O5P", "z": -1}], "losses": [{"name": "丢失磷酸甘油", "formula": "C3H9O6P", "precursor": "H"}, {"name": "丢失磷酸甘油与氨", "formula": "C3H12NO6P", "precursor": "NH4"}]}, "PI": {"name": "磷脂酰肌醇", "delta": "C6H10O5", "route": "direct", "diagnostics": [{"name": "肌醇环状磷酸", "formula": "C6H10O8P", "z": -1}, {"name": "肌醇单磷酸", "formula": "C6H12O9P", "z": -1}, {"name": "脱水肌醇环状磷酸", "formula": "C6H8O7P", "z": -1}, {"name": "甘油磷酸肌醇脱两分子水", "formula": "C9H14O9P", "z": -1}, {"name": "甘油磷酸肌醇脱一分子水", "formula": "C9H16O10P", "z": -1}, {"name": "甘油磷酸肌醇", "formula": "C9H18O11P", "z": -1}, {"name": "甘油磷酸肌醇脱三分子水", "formula": "C9H12O8P", "z": -1}], "losses": [{"name": "丢失磷酸肌醇", "formula": "C6H13O9P", "precursor": "H"}, {"name": "丢失磷酸肌醇与氨", "formula": "C6H16NO9P", "precursor": "NH4"}]}, "PS": {"name": "磷脂酰丝氨酸", "delta": "C3H5NO2", "route": "serine", "diagnostics": [{"name": "环状甘油磷酸", "formula": "C3H6O5P", "z": -1}, {"name": "甘油磷酸", "formula": "C3H8O6P", "z": -1}], "losses": [{"name": "丢失磷酸丝氨酸", "formula": "C3H8NO6P", "precursor": "H"}, {"name": "丢失丝氨酸残基", "formula": "C3H5NO2", "precursor": "-H"}]}}, "sphingolipids": {"classes": {"SPH": {"name": "鞘氨醇长链碱基", "delta": "", "route": null, "diagnostics": [], "losses": [], "note": "SPH 在负离子模式下通常信号较弱。正离子模式可见源内脱水，脱水峰可能强于质子化峰。"}, "Cer": {"name": "神经酰胺", "delta": "", "route": "direct", "diagnostics": [], "losses": [], "note": "Cer 可形成去质子化、甲酸根和乙酸根加合离子。正离子模式可见源内脱水，脱水峰可能强于质子化峰。"}, "SM": {"name": "鞘磷脂", "delta": "C5H12NO3P", "route": "demethylated", "diagnostics": [{"name": "磷酸胆碱", "formula": "C5H15NO4P", "z": 1}, {"name": "胆碱", "formula": "C5H14NO", "z": 1}, {"name": "脱水胆碱", "formula": "C5H12N", "z": 1}, {"name": "去甲基化磷酸胆碱", "formula": "C4H11NO4P", "z": -1}, {"name": "偏磷酸根", "formula": "PO3", "z": -1}, {"name": "磷酸二氢根", "formula": "H2PO4", "z": -1}], "losses": [{"name": "丢失三甲胺", "formula": "C3H9N", "precursor": "Na"}, {"name": "丢失磷酸胆碱", "formula": "C5H14NO4P", "precursor": "Na"}], "note": "SM 在负离子模式下优先参考甲酸根或乙酸根加合物。SM 含两个氮，质子化离子的标称质量为奇数，PC 含一个氮，对应值为偶数。"}, "HexCer": {"name": "单己糖神经酰胺", "delta": "C6H10O5", "route": "direct", "diagnostics": [], "losses": [], "note": "本类型的糖基保留碎片见 EAD。"}, "LacCer": {"name": "乳糖神经酰胺", "delta": "C12H20O10", "route": "direct", "diagnostics": [], "losses": [], "note": "本类型的糖基保留碎片见 EAD。"}}, "prefixes": {"m": 1, "d": 2, "t": 3}, "lcb": [["质子化长链碱基", ""], ["脱一分子水", "H2O"], ["脱两分子水", "H4O2"], ["脱水并丢失甲醛", "CH4O2"], ["脱三分子水", "H6O3"]], "series": [["S", "脂肪酰胺阴离子", ""], ["T", "乙烯基脂肪酰胺阴离子", "C2H2"], ["U", "含氧环状酰胺阴离子", "C2H2O"]], "losses": [["丢失烯酮", "ketene", false], ["丢失烯酮并脱水", "ketene", true], ["丢失脂肪酰胺", "amide", false], ["丢失脂肪酰胺并脱水", "amide", true]]}, "ms2": {"headgroups": {"PA": "H3PO4", "PE": "C2H8NO4P", "PC": "C5H14NO4P", "PG": "C3H9O6P", "PS": "C3H8NO6P", "PI": "C6H13O9P", "SM": "C5H14NO4P"}, "metals": ["Na", "K", "Li"], "choline_losses": ["C3H10N", "C5H12N"], "bonds": {"acyl": "", "ether": "O-", "vinyl-ether": "P-"}}, "ead": {"head": {"PC": [["磷酸胆碱", "C5H15NO4P"], ["甘油三碳保留", "C8H19NO4P"], ["甘油 C2–C3 保留", "C7H17NO5P"]], "SM": [["磷酸胆碱", "C5H15NO4P"], ["LCB C1–C2 氮保留", "C7H18N2O4P"], ["含羰基骨架特征", "C8H18N2O5P"]]}, "sodium": {"PE": {"ions": [["甘油三碳保留钠离子", "C5H12NO4PNa"], ["甘油 C2–C3 保留钠离子", "C4H10NO5PNa"]], "losses": [["丢失磷酸乙醇胺", "C2H8NO4P"]]}, "PS": {"ions": [["磷酸丝氨酸钠离子", "C3H8NO6PNa"], ["水合磷酸丝氨酸钠离子", "C3H10NO7PNa"]], "losses": [["丢失丝氨酸残基", "C3H5NO2"], ["丢失磷酸丝氨酸", "C3H8NO6P"]]}, "PI": {"ions": [["环状肌醇磷酸钠离子", "C6H11O8PNa"], ["肌醇磷酸钠离子", "C6H13O9PNa"]], "losses": []}, "PG": {"ions": [["甘油磷酸钠离子", "C3H9O6PNa"], ["水合甘油磷酸钠离子", "C3H11O7PNa"]], "losses": []}}, "lcb": {"d": [["C2–C3 断裂", 2, "C2H6NO", ""]], "t": [["a · C4–C5 断裂", 4, "C4H8NO3", "H"], ["a · 自由基伴峰", 4, "C4H8NO3", ""], ["b · C3–C4 断裂", 3, "C3H7NO2", "H2"], ["c · C2–C3 断裂", 2, "C2H6NO", "H2"]]}, "reference": {"t18:1": ["280.236", "322.248", "389.363"]}, "notes": ["固定头基和骨架离子为理论候选。PC 与 SM 的诊断峰可用于区分，样品中共洗脱或信号不足会影响判断。", "LPC/LPE/LPS 按占据位点命名。C1 空闲时，C1–C2 裂解可丢失 CH₃O·。", "D̄ 阈值仅作为指定能量条件下的经验判据。区分 Z/E 需要来自同一离子对的实测强度。"]}}</script>
+<script>'use strict';
+// Integer units of 1e-8 Da. Molecular and ionic compositions stay separate
+// from their presentation; masses are never subtracted after rounding.
+function createLipidEngine(rules) {
+  const elements = Object.keys(rules.masses).filter(k => k !== 'e');
+  const weights = Object.fromEntries(Object.entries(rules.masses).map(([k, v]) => {
+    if (!/^\d+\.\d{8}$/.test(v)) throw Error('原子质量应保留八位小数');
+    return [k, BigInt(v.replace('.', ''))];
+  }));
+  function fixed(units, places = 4) {
+    const n = units < 0n ? -units : units, div = 10n ** BigInt(8 - places);
+    const s = String((n + div / 2n) / div).padStart(places + 1, '0');
+    return (units < 0n ? '-' : '') + s.slice(0, -places) + '.' + s.slice(-places);
+  }
+  const full = u => fixed(u, 8);
+  function parse(s) {
+    const out = {}, sign = s.startsWith('-') ? -1 : 1;
+    let raw = sign === 1 ? s : s.slice(1), used = '';
+    for (const [whole, el, n] of raw.matchAll(/([A-Z][a-z]?)(\d*)/g)) {
+      if (!elements.includes(el)) throw Error('未知元素 ' + el);
+      out[el] = (out[el] || 0) + sign * Number(n || 1);
+      used += whole;
+    }
+    if (used !== raw) throw Error('无效化学式 ' + s);
+    return out;
+  }
+  const fmt = v => elements.filter(k => v[k]).map(k => k + (v[k] === 1 ? '' : v[k])).join('');
+  function add(...items) {
+    const out = {};
+    for (const i of items) for (const [el, n] of Object.entries(typeof i === 'string' ? parse(i) : i)) {
+      out[el] = (out[el] || 0) + n;
+    }
+    for (const n of Object.values(out)) if (n < 0 || !Number.isSafeInteger(n)) throw Error('元素数量无效或超出安全范围');
+    return out;
+  }
+  const sub = (a,b) => add(a,Object.fromEntries(Object.entries(typeof b === 'string' ? parse(b) : b).map(([k,n])=>[k,-n])));
+  const mass = (v,z=0) => Object.entries(typeof v === 'string' ? parse(v) : v)
+    .reduce((total,[k,n]) => total + weights[k]*BigInt(n), -BigInt(z)*weights.e);
+  function ion(v,z=-1) {
+    const u = mass(v,z);
+    return {formula:typeof v === 'string' ? v : fmt(v),z, mz:fixed(u), exact_mz:full(u)};
+  }
+  function chain(input) {
+    const m = /^(\d+):(\d+)$/.exec(String(input).trim());
+    if (!m) throw Error('请按 C:D 输入，例如 18:1');
+    const C = Number(m[1]), D = Number(m[2]);
+    if (![C,D].every(Number.isSafeInteger) || !Number.isSafeInteger(4*C+100)) throw Error('输入的数值过大');
+    if (C < 2) throw Error('碳数至少为 2');
+    if (D > Math.floor(C / 2) - 1) throw Error(C + ' 个碳最多可填 ' + (Math.floor(C/2)-1) + ' 个双键');
+    const fa = {C,H:2*C-2*D,O:2};
+    return {C,D,label:C+':'+D,fa,ketene:sub(fa,'H2O'),rcoo:sub(fa,'H')};
+  }
+  const spec = rules.sphingolipids;
+  const cached = {};
+  for (const [key,h] of Object.entries({...rules.heads,...spec.classes})) {
+    cached[key] = h.diagnostics.map(d=>({name:d.name, ...ion(d.formula,d.z),
+      precursor:d.precursor || null, loss_formula:null, loss_mass:null}));
+  }
+  function adducts(neutral,h) {
+    const precursors = {};
+    for (const [k,a] of Object.entries(rules.adducts)) {
+      if(a.choline&&h.route!=='demethylated')continue;
+      const v = add(neutral,a.delta), delta = mass(v,a.z)-mass(neutral);
+      precursors[k] = {label:a.label,...ion(v,a.z),offset:fixed(delta),exact_offset:full(delta)};
+    }
+    return precursors;
+  }
+  function effective(neutral,h,precursors) {
+    if(!h.route) return [];
+    const deprot = precursors['-H'];
+    const routes = [];
+    if (h.route === 'demethylated') {
+      const v = sub(neutral,rules.route_losses.demethylated);
+      const via = ['HCOO','CH3COO','Cl'].map((p,i)=>{
+        const loss = sub(precursors[p].formula,v);
+        return {precursor:p, name:['甲酸甲酯','乙酸甲酯','氯甲烷'][i], formula:fmt(loss),
+          loss_mass:fixed(mass(loss)), exact_loss_mass:full(mass(loss))};
+      });
+      routes.push({id:h.route,label:'[M-CH3]-',...ion(v),via});
+    } else {
+      if (h.route === 'serine') {
+        const s = rules.route_losses.serine;
+        routes.push({id:'serine',label:'[M-H-C3H5NO2]-',...ion(sub(deprot.formula,s)),
+          via:[{precursor:'-H',name:'丝氨酸残基',formula:s,loss_mass:fixed(mass(s)),exact_loss_mass:full(mass(s))}]});
+      }
+      routes.push({id:'direct',label:deprot.label,...ion(deprot.formula),via:[]});
+    }
+    return routes;
+  }
+  function headProducts(head,h,precursors){
+    const head_fragments = cached[head].map(d=>({...d}));
+    for (const l of h.losses) {
+      const p = precursors[l.precursor];
+      head_fragments.push({name:l.name,...ion(sub(p.formula,l.formula),p.z),
+        precursor:l.precursor,loss_formula:l.formula,loss_mass:fixed(mass(l.formula)),exact_loss_mass:full(mass(l.formula))});
+    }
+    return head_fragments;
+  }
+  function lcb(input) {
+    const m = /^([mdt])(\d+:\d+)$/i.exec(String(input).trim());
+    if(!m) throw Error('长链碱基应写为 m、d 或 t 加 C:D，例如 d18:1');
+    const {C,D,label} = chain(m[2]), prefix = m[1].toLowerCase();
+    if(C<3) throw Error('长链碱基至少需要 3 个碳');
+    const k = spec.prefixes[prefix];
+    return {label:prefix+label,k,v:{C,H:2*C+3-2*D,N:1,O:k}};
+  }
+  function nAcyl(input) {
+    const m = /^(h)?(\d+:\d+)(\(2OH\))?$/i.exec(String(input).trim());
+    if(!m || (m[1]&&m[3])) throw Error('请输入 16:0、h16:0 或 16:0(2OH)');
+    const c=chain(m[2]), hydroxy=!!(m[1]||m[3]);
+    const ketene=add(c.ketene,hydroxy?'O':'');
+    return {label:(hydroxy?'h':'')+c.label,hydroxy,ketene,amide:add(ketene,'NH3'),rcoo:add(ketene,'HO')};
+  }
+  function product(name,v,z,loss=null,precursor=null) {
+    return {name,...ion(v,z),precursor,
+      loss_formula:loss?fmt(loss):null,loss_mass:loss?fixed(mass(loss)):null,
+      exact_loss_mass:loss?full(mass(loss)):null};
+  }
+  function sphingolipid(head,inputs,ordered){
+    if(ordered)throw Error('鞘脂不使用 sn 位次');
+    if(inputs.length!==(head==='SPH'?1:2))throw Error('SPH 仅需长链碱基，Cer 和 SM 还需要一条 N-酰基');
+    const b=lcb(inputs[0]),a=inputs.length===2?nAcyl(inputs[1]):null;
+    const h=spec.classes[head],neutral=add(b.v,a?a.ketene:'',h.delta);
+    const precursors=adducts(neutral,h),routes=effective(neutral,h,precursors);
+    const base=add(b.v,'H'),lcb_fragments=[],acyl_fragments=[],source_ions=[];
+    for(const [name,s] of spec.lcb){
+      const loss=s?parse(s):null;
+      if(loss&&loss.O>b.k)continue;
+      lcb_fragments.push(product(name,loss?sub(base,loss):base,1,loss,loss?'LCB+H':null));
+    }
+    if(head!=='SM'){
+      source_ions.push({...product('源内脱水',sub(precursors.H.formula,'H2O'),1,parse('H2O'),'H'),label:'[M+H-H2O]+'});
+    }
+    if(a){
+      const amidate=sub(a.amide,'H');
+      for(const [series,name,delta] of spec.series)
+        acyl_fragments.push({...product(name,add(amidate,delta),-1),series});
+      if(a.hydroxy&&head==='Cer')
+        acyl_fragments.push({...product('α-羟基脂肪酸羧酸根',a.rcoo,-1),weak:true});
+      for(const [name,key,water] of spec.losses){
+        if(water&&head!=='Cer')continue;
+        const loss=add(a[key],water?'H2O':'');
+        acyl_fragments.push(product(name,sub(routes[0].formula,loss),-1,loss,routes[0].id));
+      }
+    }
+    return {family:'SP',head,name:head+' '+b.label+(a?'/'+a.label:''),formula:fmt(neutral),
+      neutral_mass:fixed(mass(neutral)),exact_neutral_mass:full(mass(neutral)),
+      lcb:{label:b.label,hydroxyls:b.k,formula:fmt(b.v),neutral_mass:fixed(mass(b.v)),exact_neutral_mass:full(mass(b.v))},
+      n_acyl:a?{label:a.label,hydroxy:a.hydroxy,ketene_formula:fmt(a.ketene),amide_formula:fmt(a.amide),
+        ketene_mass:fixed(mass(a.ketene)),amide_mass:fixed(mass(a.amide))}:null,
+      precursors,source_ions,routes,lcb_fragments,acyl_fragments,head_fragments:headProducts(head,h,precursors),
+      ionization_note:h.note};
+  }
+  // An ion row has a selected precursor and, for multi-step losses, a separate start ion.
+  function resolveMS2(d,key){
+    const cfg=rules.ms2, p=d.precursors[key], z=p.z, head=d.head, sp=d.family==='SP';
+    const chol=head==='PC'||head==='SM', hg=cfg.headgroups[head], rows=[];
+    const links=sp?[]:d.acyl_fragments.map((a,i)=>({
+      chain:a.acyl_label,position:d.ordered?'sn-'+(i+1+(d.ether?1:0)):'链 '+(i?'B':'A'),
+      fa:a.fa_formula,ketene:a.ketene_formula,a
+    }));
+    const n=d.n_acyl?{chain:d.n_acyl.label,position:'N-酰基'}:null;
+    const b=sp?{chain:d.lcb.label,position:'LCB'}:null;
+    const ether=d.ether?{chain:d.ether.label,position:'sn-1'}:null;
+    function emit(name,v,kind,link=null,loss=null,start=p){
+      const atoms=typeof v==='string'?parse(v):v;
+      // Reject impossible products, including metal losses on a one-chain lipid.
+      const parent=parse(p.formula);
+      if(!Object.values(atoms).some(Boolean)||Object.entries(atoms).some(([k,x])=>x<0||x>(parent[k]||0)))return;
+      rows.push({...product(name,atoms,z,loss,key),kind,chain:link?link.chain:null,
+        position:link?link.position:null,start_label:start.label,start_mz:start.mz,exact_start_mz:start.exact_mz});
+    }
+    function nl(name,items,link=null,start=p,kind='loss'){
+      const loss=add(...items), v=parse(start.formula);
+      for(const [k,x] of Object.entries(loss))v[k]=(v[k]||0)-x;
+      emit(name,v,kind,link,loss,start);
+    }
+    const metal=cfg.metals.includes(key);
+    if(z===1){
+      if(metal){
+        if(hg){
+          emit('金属加合头基',add(hg,key),'metal_head');
+          const salt=add(sub(hg,'H'),key);
+          nl('丢失头基金属盐',[salt]);
+          for(const l of links){
+            nl('丢失头基金属盐与脂肪酸',[salt,l.fa],l);
+            nl('丢失头基金属盐与烯酮',[salt,l.ketene],l);
+          }
+          if(chol){
+            nl('丢失三甲胺',['C3H9N']);
+            nl('丢失磷酸胆碱',[hg]);
+          }
+          if(head==='SM'&&key==='Na')nl('丢失磷酸胆碱与甲醛',[hg,'CH2O']);
+        }
+        if(head==='Cer'&&key==='Na')nl('丢失甲醛',['CH2O']);
+        for(const f of d.head_fragments)if(f.z===1&&!f.loss_mass&&f.precursor===key)emit(f.name,f.formula,'head');
+      } else {
+        if(key==='NH4')nl('脱氨生成质子化离子',['NH3'],null,p,'intermediate');
+        const h=d.precursors.H;
+        for(const f of d.head_fragments){
+          if(f.z!==1)continue;
+          if(f.loss_mass&&f.precursor==='H')nl(f.name,[f.loss_formula],null,h);
+          if(!f.loss_mass&&!f.precursor)emit(f.name,f.formula,'head');
+        }
+        if(sp){
+          if(n){
+            const amide=add(d.n_acyl.amide_formula,'H');
+            emit('质子化脂肪酰胺',amide,'amide',n);
+            emit('质子化乙烯基酰胺',add(amide,'C2H2'),'vinyl_amide',n);
+          }
+          const base={...d.lcb_fragments[0],label:'[LCB+H]+'};
+          for(const f of d.lcb_fragments){
+            if(f.loss_mass)nl(f.name,[f.loss_formula],b,base);
+            else if(head!=='SPH')emit(f.name,f.formula,'lcb',b);
+          }
+        }else{
+          for(const l of links)emit('酰基正离子 [RCO]⁺',add(l.ketene,'H'),'acylium',l);
+        }
+      }
+      if(ether){
+        const start=key==='NH4'?d.precursors.H:p;
+        if(d.bond==='ether')emit('醚键断裂 R₁⁺',add(d.ether.delta,'H'),'ether',ether);
+        else if(head==='PA')nl('丢失 sn-1 脂肪醇',[d.ether.alcohol],ether,start,'vinyl_ether');
+        else nl('丢失头基醇与 sn-1 脂肪醇',[rules.heads[head].delta,'H2O',d.ether.alcohol],ether,start,'vinyl_ether');
+      }
+      return rows;
+    }
+    if(head==='SPH')return rows;
+    const core=chol&&key!=='-H'?d.precursors['-CH3']:d.precursors['-H'];
+    if(core.label!==p.label)nl(chol?'生成去甲基化离子':'生成去质子化离子',[sub(p.formula,core.formula)],null,p,'intermediate');
+    for(const f of d.head_fragments){
+      if(f.z!==-1)continue;
+      if(f.loss_mass)nl(f.name,[f.loss_formula],null,core,'intermediate');
+      else emit(f.name,f.formula,'head');
+    }
+    if(chol){
+      for(const formula of cfg.choline_losses){
+        nl('胆碱断裂 −'+formula,[formula],null,core,'choline');
+        for(const l of links)nl('丢失 '+formula+' 与脂肪酸',[formula,l.fa],l,core,'choline_fa');
+        if(n)nl('丢失 '+formula+' 与脂肪酸',[formula,d.n_acyl.ketene_formula,'H2O'],n,core,'choline_fa');
+      }
+      if(key==='-H')return rows;
+    }
+    if(sp){
+      for(const f of d.acyl_fragments){
+        if(f.loss_mass)nl(f.name,[f.loss_formula],n,core);
+        else emit((f.series?f.series+' · ':'')+f.name,f.formula,'amide_anion',n);
+      }
+    }else for(const l of links){
+      emit('羧酸根离子',l.a.rcoo_formula,'rcoo',l);
+      if(l.a.co2_loss_mz)nl('羧酸根脱 CO₂',['CO2'],l,{...ion(l.a.rcoo_formula),label:'[RCOO]-'});
+      for(const r of d.routes){
+        const suffix=d.routes.length>1?(r.id==='serine'?'（主路径）':'（次路径）'):'';
+        nl('丢失脂肪酸'+suffix,[l.fa],l,r);
+        nl('丢失烯酮'+suffix,[l.ketene],l,r);
+      }
+    }
+    return rows;
+  }
+  function calculate(head,inputs,ordered=false,precursor=null){
+    const d=assemble(head,inputs,ordered);
+    const keys=Object.keys(d.precursors).filter(k=>precursor==null||precursor===k||precursor===d.precursors[k].label);
+    if(!keys.length)throw Error('所选母离子不适用于该脂质');
+    d.ms2_by_precursor=Object.fromEntries(keys.map(k=>[k,resolveMS2(d,k)]));
+    return d;
+  }
+  function assemble(head,inputs,ordered=false) {
+    if (typeof head !== 'string' || !Array.isArray(inputs) || ![1,2].includes(inputs.length)) throw Error('请选择一条或两条酰基链');
+    head = head.trim().toUpperCase();
+    const sphHead=Object.keys(spec.classes).find(k=>k.toUpperCase()===head);
+    if(sphHead)return sphingolipid(sphHead,inputs,ordered);
+    const lyso = inputs.length === 1;
+    if (head.startsWith('L')) {
+      if (!lyso) throw Error('溶血磷脂只能有一条酰基链');
+      head = head.slice(1);
+    }
+    const h = rules.heads[head];
+    if (!h) throw Error('不支持的头基');
+    const match=/^([OP])-([0-9]+:[0-9]+)$/i.exec(String(inputs[0]).trim());
+    const bond=match?(match[1].toUpperCase()==='P'?'vinyl-ether':'ether'):'acyl';
+    const chains = inputs.slice(match?1:0).map(chain), title = (lyso?'L':'') + head;
+    let ether=null;
+    if(match){
+      const c=chain(match[2]),v={C:c.C,H:c.fa.H-(bond==='ether'?0:2)};
+      ether={label:rules.ms2.bonds[bond]+c.label,delta:fmt(v),alcohol:fmt(add(v,'H2O'))};
+      ordered=!lyso;
+    }
+    const neutral = add(rules.core,h.delta,ether?ether.delta:'',...chains.map(c=>c.ketene));
+    const precursors=adducts(neutral,h),routes=effective(neutral,h,precursors);
+    const head_fragments=headProducts(head,h,precursors);
+    const acyl_fragments = chains.map(c=>{
+      const decarb = c.C >= 20 && c.D >= 4 ? ion(sub(c.rcoo,'CO2')) : null;
+      const losses = routes.map(r=>{
+        const fa = ion(sub(r.formula,c.fa)), ke = ion(sub(r.formula,c.ketene));
+        return {route:r.id,nl_fa_mz:fa.mz,nl_fa_formula:fa.formula, exact_nl_fa_mz:fa.exact_mz,
+          nl_ketene_mz:ke.mz,nl_ketene_formula:ke.formula,exact_nl_ketene_mz:ke.exact_mz};
+      });
+      return {
+        acyl_label:c.label, rcoo_mz:fixed(mass(c.rcoo,-1)), exact_rcoo_mz:full(mass(c.rcoo,-1)),rcoo_formula:fmt(c.rcoo),
+        fa_mass:fixed(mass(c.fa)),exact_fa_mass:full(mass(c.fa)),fa_formula:fmt(c.fa),
+        ketene_mass:fixed(mass(c.ketene)),exact_ketene_mass:full(mass(c.ketene)),ketene_formula:fmt(c.ketene),
+        nl_fa_mz:losses[0].nl_fa_mz,nl_ketene_mz:losses[0].nl_ketene_mz,
+        co2_loss_mz:decarb ? decarb.mz : null,co2_loss_formula:decarb ? decarb.formula : null,
+        exact_co2_loss_mz:decarb ? decarb.exact_mz : null,
+        ketene_note:lyso ? '可能为弱信号，仅供理论参考' : null,losses
+      };
+    });
+    let sn_note = null;
+    if (ordered && !lyso && !ether) {
+      if (chains[0].label === chains[1].label) sn_note = '两条链组成相同，对应碎片重合，无法用这些峰区分 sn 位次。';
+      else {
+        const hint = {
+          PS:'PS 先脱丝氨酸的路径中，sn-1 羧酸根可能更强。',
+          PA:'PA 的 sn-2 中性丢失常较强，sn-1 羧酸根也可能更强。',
+          PI:'PI 的 sn-2 中性丢失常较强，羧酸根相对强度随碰撞条件变化。'
+        };
+        sn_note = (hint[head] || '在部分低能 CID 条件下，sn-2 的羧酸根和中性丢失峰常较强。') +
+          '丰度受仪器和碰撞能量影响，不能单凭峰强确定位次。';
+      }
+    }
+    return {name:title+' '+[...(ether?[ether.label]:[]),...chains.map(c=>c.label)].join(ordered?'/':'_'),head,lyso,ordered:!!ordered&&!lyso,bond,ether,
+      formula:fmt(neutral),neutral_mass:fixed(mass(neutral)),exact_neutral_mass:full(mass(neutral)),
+      precursors,routes,acyl_fragments,head_fragments,sn_note,
+      co2_mass:fixed(mass('CO2')),exact_co2_mass:full(mass('CO2'))};
+  }
+  return {calculate,assemble,chain,lcb,nAcyl,fixed,mass,parse,fmt};
+}
+if (typeof module !== 'undefined' && module.exports) module.exports = createLipidEngine;
+</script>
+<script>'use strict';
+function createEadEngine(rules, core) {
+  const {parse, fmt, mass, fixed} = core;
+  const cfg = rules.ead;
+  const electrons = {C:6,H:1,N:7,O:8,P:15,S:16,Na:11,K:19,Li:3,Cl:17};
+
+  function parseChain(value, type) {
+    const input = String(value).trim();
+    const pattern = type === 'NAcyl' ? /^(h)?(\d+:\d+)((?:\([^()]*\))*)$/i :
+      /^([mdt]|[OP]-)?(\d+:\d+)((?:\([^()]*\))*)$/i;
+    const match = pattern.exec(input);
+    if (!match) throw Error('链格式无效，例如 18:2(9Z,12Z)、d18:1(4E) 或 24:0(2OH)');
+    const prefix = (match[1] || '').toLowerCase(), counts = core.chain(match[2]);
+    const groups = Array.from(match[3].matchAll(/\(([^()]*)\)/g), m => m[1]);
+    const hydroxyl = groups.filter(g => /^2OH$/i.test(g.trim()));
+    const coord = groups.filter(g => !/^2OH$/i.test(g.trim()));
+    const alpha = type === 'NAcyl' && (prefix === 'h' || hydroxyl.length > 0);
+    if (coord.length > 1 || hydroxyl.length > 1 || (prefix === 'h' && hydroxyl.length) || (hydroxyl.length && !alpha)) throw Error('位置或 2OH 标记重复或不适用');
+    let normalized = counts.label, known = null, geometry = [];
+    const positions = prefix === 'p-' ? [1] : [];
+    if (type === 'LCB') {
+      if (!['m','d','t'].includes(prefix)) throw Error('长链碱基需要 m、d 或 t 前缀');
+      normalized = core.lcb(prefix + normalized).label;
+    } else if (type === 'NAcyl') {
+      normalized = core.nAcyl((alpha ? 'h' : '') + normalized).label;
+    } else {
+      if (prefix && !['o-','p-'].includes(prefix)) throw Error('GP 链前缀仅支持 O- 和 P-');
+      normalized = prefix.toUpperCase() + normalized;
+    }
+    if (coord.length) {
+      const values = coord[0].split(/[,，]/).map(part => {
+        const m = /^(?:(n|ω|w|Δ)\s*-?\s*)?(\d+)\s*([EZ])?$/i.exec(part.trim());
+        if (!m) throw Error('请用 Δ9Z 或 n-9Z 输入双键，例如 18:2(9Z,12Z)');
+        const distance = Number(m[2]);
+        const delta = /^(n|ω|w)$/i.test(m[1] || '') ? counts.C - distance : distance;
+        const min = type === 'LCB' || prefix === 'o-' ? 1 : prefix === 'p-' ? 3 : 2;
+        if (delta < min || delta >= counts.C) throw Error('双键位置超出该链的可用范围');
+        if (delta===counts.C-1 && m[3]) throw Error('末端双键没有 E/Z 标记');
+        return [delta, (m[3] || '').toUpperCase() || null];
+      }).sort((a,b) => a[0]-b[0]);
+      if (values.length !== counts.D || new Set(values.map(x=>x[0])).size !== values.length) throw Error('双键位点数量应与 D 一致且不得重复');
+      if (values.some((x,i)=>i && x[0] === values[i-1][0]+1)) throw Error('当前规则适用于独立或共轭双键，相邻累积双键不适用');
+      known = values.map(x=>x[0]);
+      geometry = values.map(x=>x[1]);
+    } else if (!counts.D) known = [];
+    if (known) positions.push(...known);
+    if (counts.C > 256) throw Error('EAD 逐键计算支持每条链最多 256 个碳');
+    if (type==='LCB' && prefix==='t' && counts.C<4) throw Error('t 型碱基至少需要 4 个碳');
+    const hydroxyls = type==='LCB' ? ({m:null,d:[1,3],t:[1,3,4]}[prefix]) : alpha ? [2] : [];
+    return {label:normalized, C:counts.C, D:counts.D, db_positions:known,
+      db_omega:known?.map(k=>counts.C-k) ?? null, db_geometries:geometry, positions,
+      linkage:prefix==='p-'?'alkenyl_P':prefix==='o-'?'alkyl_O':type==='LCB'?'lcb':type==='NAcyl'?'amide':'acyl',
+      hydroxyl_type:type==='LCB'?prefix:null, hydroxyl_positions:hydroxyls, is_alpha_oh:alpha, sn_position:null};
+  }
+
+  function generate(head, chains, options={}) {
+    const sp = /^(SPH|Cer|SM|HexCer|LacCer)$/i.test(head);
+    const adduct = {'[M+H]+':'H','[M+Na]+':'Na'}[options.adduct] || options.adduct || 'H';
+    if (!['H','Na'].includes(adduct)) throw Error('EAD 支持 [M+H]+ 和 [M+Na]+');
+    const ordered = options.ordered ?? false, sn = options.sn_position ?? null;
+    if (!Array.isArray(chains) || ![1,2].includes(chains.length)) throw Error('请输入一条或两条链');
+    if (sn !== null && (sp || chains.length !== 1 || ![1,2].includes(sn))) throw Error('仅单链 GP 支持指定 sn 位点');
+    const parsed = chains.map((s,i)=>parseChain(s,sp?(i?'NAcyl':'LCB'):'GP'));
+    const d = core.assemble(head,parsed.map(c=>c.label),ordered);
+    const p = d.precursors[adduct], parent = parse(p.formula), fragments=[], forbidden=[], triplets=[], notices=[];
+    const hasEther = !sp && parsed[0].linkage!=='acyl';
+    if (hasEther && sn===2) throw Error('当前模型中醚链位于 sn-1');
+    const hypotheses = sp ? [{id:'SP',chains:parsed}] :
+      parsed.length===1 ? (hasEther?[1]:sn?[sn]:[1,2]).map(i=>({id:'sn'+i,chains:[{...parsed[0],sn_position:i}]})) :
+      (ordered||hasEther||JSON.stringify(parsed[0])===JSON.stringify(parsed[1])?[parsed]:[parsed,[parsed[1],parsed[0]]])
+        .map((cs,i)=>({id:'GP'+(i+1),chains:cs.map((c,j)=>({...c,sn_position:j+1}))}));
+    if(hypotheses.length>1)notices.push('位点未知，分别列出两种 sn 假设。');
+    const ion = (name,v,layer,meta={},loss=null)=>{
+      if (!Object.values(v).some(Boolean) || Object.entries(v).some(([k,n])=>n<0||n>(parent[k]||0)))return null;
+      const m=mass(v,1);
+      const radical=(Object.entries(v).reduce((n,[k,a])=>n+(electrons[k]||0)*a, -1)%2)!==0;
+      const row={id:'f'+(fragments.length+1),name,layer,formula:fmt(v),z:1,electron_delta:-1,radical,
+        mz:fixed(m),exact_mz:fixed(m,8),loss_formula:loss?fmt(loss):null,
+        loss_mass:loss?fixed(mass(loss)):null,exact_loss_mass:loss?fixed(mass(loss),8):null,...meta};
+      fragments.push(row);
+      return row;
+    };
+    function sub(a,b) {
+      const out={...a};
+      for(const [k,n] of Object.entries(b))out[k]=(out[k]||0)-n;
+      return out;
+    }
+    function sum(a,b) {
+      const out={...a};
+      for(const [k,n] of Object.entries(b))out[k]=(out[k]||0)+n;
+      return out;
+    }
+    const loss=(name,v,layer,meta={})=>Object.values(v).some(n=>n<0)?null:ion(name,sub(parent,v),layer,meta,v);
+    const headSlots=cfg.head[d.head]||[];
+    for(const [name,formula] of headSlots)ion(name,parse(formula),'headgroup');
+    if(adduct==='Na'&&cfg.sodium[d.head]){
+      const {ions,losses}=cfg.sodium[d.head];
+      for(const [name,formula] of ions)ion(name,parse(formula),'headgroup');
+      for(const [name,formula] of losses)loss(name,parse(formula),'headgroup');
+    }
+    function ladder(c,source,hypothesis) {
+      if(c.db_positions===null || c.hydroxyl_positions===null){
+        notices.push(c.label+' · '+source+' 缺少双键或羟基位置，未生成碳链阶梯。');
+        return;
+      }
+      if(!c.D && c.linkage!=='alkyl_O' && c.linkage!=='alkenyl_P')return;
+      const positions=new Set(c.positions);
+      const meta={source_chain:source,hypothesis,chain:c.label};
+      for(let k=c.C-1;k>=2;k--){
+        if(positions.has(k)){
+          forbidden.push({...meta,bond:k,omega:c.C-k,forbidden_peak:true});
+          continue;
+        }
+        const count=c.C-k;
+        const db=c.positions.filter(j=>j>k).length;
+        const v={C:count,H:2*count+1-2*db,O:c.hydroxyl_positions.filter(j=>j>k).length};
+        const neighboring=c.db_positions.filter(j=>Math.abs(j-k)===1);
+        const ally=neighboring.length>0;
+        const site={...meta,bond:k,omega:count,role:ally?'allylic_diagnostic_pair':'methylene_step',weight:ally?3:1};
+        const radical=loss('C'+k+'–C'+(k+1)+' 断裂',v,'ladder',site);
+        if(!ally||!radical)continue;
+        const hLoss=loss('烯丙位失氢',sum(v,{H:1}),'triplet',site);
+        const hGain=loss('烯丙位得氢',sub(v,{H:1}),'triplet',site);
+        if(hLoss&&hGain)triplets.push({...meta,bond:k,omega:count,db_positions:neighboring,
+          methyl_side:neighboring.some(j=>k===j+1),radical_id:radical.id,h_loss_id:hLoss.id,h_gain_id:hGain.id});
+      }
+    }
+    for(const h of hypotheses){
+      if(sp){
+        const [b,a]=h.chains, meta={hypothesis:h.id,source_chain:'LCB',chain:b.label};
+        if(b.hydroxyl_type!=='m'){
+          const base=parse(d.lcb.formula);
+          for(const [name,k,keep,hh] of cfg.lcb[b.hydroxyl_type]){
+            if(b.C<=k||b.positions.includes(k))continue;
+            // Retained carbons with a specified C=C use two fewer H per bond.
+            const retained=sub(parse(keep),{H:2*b.positions.filter(j=>j<k).length});
+            loss(name,sum(sub(base,retained),parse(hh)),'lcb',meta);
+          }
+        }else notices.push(b.label+' 的羟基位点未指定，跳过羟基邻位断裂。');
+        if(a?.is_alpha_oh && !a.positions.includes(1)){
+          const nacyl=parse(d.n_acyl.ketene_formula);
+          loss('N-酰基 α-羟基邻位断裂',sub(nacyl,parse('CHO')),'lcb',{hypothesis:h.id,source_chain:'NAcyl',chain:a.label});
+        }
+        ladder(b,'LCB',h.id);
+        if(a)ladder(a,'NAcyl',h.id);
+      }else{
+        const first=h.chains.find(c=>c.sn_position===1);
+        if(first){
+          const v=first.linkage==='acyl'?core.chain(first.label).fa:parse(d.ether.alcohol);
+          const meta={hypothesis:h.id,source_chain:'sn1',chain:first.label};
+          if(h.chains.length===1 && first.linkage==='acyl')loss('sn-1 酯链丢失',v,'regio',meta);
+          else loss('甘油 C1–C2 断裂',sum(v,parse('CH')),'regio',meta);
+          if(adduct==='Na' && h.chains.length===2){
+            loss(first.linkage==='acyl'?'甘油 C1–O 断裂':'C1–O 断裂 · 链醇丢失',v,'regio',meta);
+            if(first.linkage==='acyl')loss('O–(C=O) 断裂',sub(v,parse('H2O')),'regio',meta);
+          }
+          if(first.linkage==='alkenyl_P' && first.C>2 && first.db_positions!==null && !first.positions.includes(2)){
+            loss('烯基醚远端断裂 · 保留乙烯氧基',sub(v,parse('C2H2O')),'regio',{...meta,weight:3});
+          }
+        }else loss('游离 C1 羟甲基丢失',parse('CH3O'),'regio',{hypothesis:h.id,source_chain:'sn1'});
+        for(const c of h.chains)ladder(c,'sn'+c.sn_position,h.id);
+      }
+    }
+    const ref=sp?cfg.reference[parsed[0].label]||[]:[];
+    return {name:d.name,formula:d.formula,adduct,precursor:{...p,electron_delta:-1},hypotheses,
+      fragments,forbidden,triplets,reference_mz:ref,notices:[...new Set(notices)]};
+  }
+  function parseSpectrum(text) {
+    const peaks=[];
+    for(const [i,line] of String(text).replace(/^\uFEFF/,'').split(/\r?\n/).entries()){
+      if(!line.trim()||/^\s*#/.test(line)||/^\s*["']?m[\s/]?z["']?\s*[,;\t ]/i.test(line))continue;
+      const columns=line.trim().split(/[,\t; ]+/).map(s=>s.replace(/^"|"$/g,''));
+      const [mz,intensity]=columns.map(Number);
+      if(columns.length!==2||!Number.isFinite(mz)||mz<=0||!Number.isFinite(intensity)||intensity<0)throw Error('第 '+(i+1)+' 行需要正 m/z 和非负强度两列');
+      peaks.push({mz,intensity});
+    }
+    if(!peaks.length)throw Error('谱图中没有峰列表');
+    return peaks;
+  }
+  function matchSpectrum(result,peaks,{tolerance=10,unit='ppm',energy=null,min_intensity=0}={}) {
+    if(!['ppm','Da'].includes(unit)||!Number.isFinite(tolerance)||tolerance<=0||!Number.isFinite(min_intensity)||min_intensity<0
+        ||(energy!==null&&(!Number.isFinite(energy)||energy<=0)))throw Error('匹配容差、能量或强度门槛无效');
+    const sorted=[...peaks].sort((a,b)=>a.mz-b.mz),limit=v=>unit==='ppm'?v*tolerance*1e-6:tolerance;
+    const matches={};
+    for(const f of result.fragments){
+      const value=Number(f.exact_mz),delta=limit(value),min=value-delta,max=value+delta;
+      let l=0,r=sorted.length,best=null;
+      while(l<r){const m=(l+r)>>1;if(sorted[m].mz<min)l=m+1;else r=m}
+      for(let i=l;i<sorted.length&&sorted[i].mz<=max;i++){
+        const p=sorted[i];
+        if(p.intensity<=0||p.intensity<min_intensity)continue;
+        if(!best||Math.abs(p.mz-value)<Math.abs(best.mz-value)||(Math.abs(p.mz-value)===Math.abs(best.mz-value)&&p.intensity>best.intensity))best={...p,index:i};
+      }
+      if(best)matches[f.id]={...best,error_ppm:(best.mz-value)/value*1e6};
+    }
+    const geometry=result.triplets.filter(t=>t.methyl_side).map(t=>{
+      const a=matches[t.h_loss_id],b=matches[t.radical_id];
+      let classification='missing',D=null;
+      if(a&&b&&a.index!==b.index){
+        const m=Math.max(a.intensity,b.intensity);
+        D=(a.intensity/m-b.intensity/m)/(a.intensity/m+b.intensity/m);
+        classification=energy===null||energy<6||energy>16?'energy_outside_range':D>0.05+1e-14?'E':D< -0.10-1e-14?'Z':'indeterminate';
+      }
+      return {...t,D,classification,h_loss:a??null,radical:b??null};
+    });
+    return {tolerance,unit,energy,min_intensity,matches,geometry};
+  }
+  return {generate,parseChain,parseSpectrum,matchSpectrum};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports=createEadEngine;</script>
+<script>'use strict';
+(() => {
+const $ = id => document.getElementById(id);
+const all = (s, root=document) => Array.from(root.querySelectorAll(s));
+const rules = JSON.parse($('rules').textContent);
+const engine = createLipidEngine(rules);
+const eadEngine = createEadEngine(rules,engine);
+let eadResult=null,eadPeaks=null,eadObserved=null,eadNotice='';
+
+const symbols = {
+  down:'M6 9l6 6 6-6', close:'M6 6l12 12M18 6 6 18',
+  book:'M3 5q4-2 9 1 5-3 9-1v15q-4-2-9 0-5-2-9 0zM12 6v14',
+  download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+  reset:'M3 4v6h6M3.5 10a9 9 0 1 1 1 7',
+  swap:'M8 20V4M4 8l4-4 4 4M16 4v16m-4-4 4 4 4-4',
+  sliders:'M3 6h5m4 0h9M3 18h10m4 0h4M3 12h12m4 0h2M8 4v4h4V4zM15 10v4h4v-4zM13 16v4h4v-4z',
+  copy:'M9 9h12v12H9zM5 15H3V3h12v2',
+  flask:'M9 3h6m-5 0v7l-6 9a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2l-6-9V3M8 14h8',
+  route:'M7 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM7 5h10a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 0 0 7h13m-3-3 3 3-3 3',
+  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0zM12 11v5m0-9v.5',
+  arrow:'M5 12h14m-6-6 6 6-6 6'
+};
+const icon = key => '<svg class="icon" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+symbols[key]+'"/></svg>';
+all('[data-i]').forEach(el=>el.outerHTML=icon(el.dataset.i));
+const sub = s=>s.replace(/\d+/g,n=>'<sub>'+n+'</sub>');
+const ionText = s=>sub(s.slice(0,-1).replace(/-/g,'−'))+'<sup>'+(s.endsWith('-')?'−':'+')+'</sup>';
+const formula = (s,z)=>'['+sub(s)+']<sup>'+(z===1?'+':'−')+'</sup>';
+const minus = '<span class="emptyCell">—</span>';
+const names = {ead:'EAD',product:'按母离子 MS²',lcb:'长链碱基',acyl:'酰基碎片',head:'头基碎片',ms:'母离子',eff:'有效母离子'};
+const options = ['2:0','8:0','10:0','12:0','14:0','14:1','15:0','16:0','16:1','17:0','18:0','18:1','18:2','18:3','20:0','20:1','20:3','20:4','20:5','22:0','22:4','22:5','22:6','24:0','24:1'];
+const presets = [['PC','16:0','18:1','去甲基化'],['PS','16:0','18:1','双路径'],['PE','18:1',null,'溶血磷脂'],['PI','18:0','20:4','二次脱羧'],['PE','P-18:0','20:4','缩醛磷脂'],['PC','O-16:0','18:1','烷基醚'],['PC','16:0','18:2(9Z,12Z)','EAD 双键阶梯']];
+const spClasses=rules.sphingolipids.classes;
+const spExamples=[['Cer','d18:1','16:0','酰胺键'],['SM','d18:1','16:0','磷酸胆碱'],['SPH','t18:0',null,'三羟基'],['Cer','d18:0','h16:0','α-羟基'],['SPH','d18:2',null,'鞘二烯醇'],['Cer','t18:1','24:0','EAD 三羟基'],['HexCer','d18:1(4E)','16:0','EAD 糖基保留']];
+const bases=['m18:0','m18:1','d16:0','d16:1','d17:1','d18:0','d18:1','d18:2','d20:0','d20:1','t18:0','t18:1','t20:0'];
+let selected='', bond='acyl';
+const pickPre=$('precursor');
+const pHints={Li:'锂加合',Cl:'氯加合','-CH3':'去甲基化'};
+let sp=false, savedGP=null, savedSP=null;
+let head='PC', lyso=false, tab='acyl', data=null, rows={}, picked=null, routeOpen=false, toastTimer;
+const first=$('first'),second=$('second'),ordered=$('ordered');
+const mzmlLink=$('mzmlLink');
+mzmlLink.onclick=event=>{
+  if(location.protocol==='file:'){
+    event.preventDefault();
+    toast('请解压项目后双击 Start-LipidMS.cmd，再从本地网页打开 mzML 分析');
+  }
+};
+function toast(s) {
+  clearTimeout(toastTimer); $('toast').textContent=s; $('toast').hidden=false;
+  toastTimer=setTimeout(()=>$('toast').hidden=true,2300);
+}
+function closeMenus() {
+  all('.menu').forEach(m=>m.hidden=true);
+  all('[aria-controls^="options"],#export').forEach(b=>b.setAttribute('aria-expanded','false'));
+}
+function toggleMenu(btn) {
+  const menu = $(btn.getAttribute('aria-controls')), show=menu.hidden;
+  closeMenus();
+  if (!show) return;
+  menu.hidden=false;
+  btn.setAttribute('aria-expanded','true');
+  if (btn.classList.contains('pick')) {
+    const inp=$(btn.dataset.for);
+    menu.classList.toggle('above',innerHeight-btn.getBoundingClientRect().bottom<235 && btn.getBoundingClientRect().top>238);
+    all('button',menu).forEach(b=>b.classList.toggle('current',b.textContent===inp.value.trim()));
+    const current=menu.querySelector('.current');
+    menu.scrollTop=current?Math.max(0,current.offsetTop-65):0;
+  }
+}
+$('export').onclick=e=>toggleMenu(e.currentTarget);
+all('.pick').forEach(btn=>{
+  const menu=$(btn.getAttribute('aria-controls')), input=$(btn.dataset.for);
+  menu.innerHTML=options.map(v=>'<button>'+v+'</button>').join('');
+  menu.onclick=e=>{
+    if (e.target.tagName!=='BUTTON') return;
+    input.value=e.target.textContent;closeMenus();refresh();input.focus();input.select();
+  };
+  btn.onclick=()=>toggleMenu(btn);
+});
+document.addEventListener('click',e=>{
+  if (!e.target.closest('.pick,.menu,#export')) closeMenus();
+});
+document.addEventListener('keydown',e=>{
+  if (e.key==='Escape') {closeMenus();hideTip();if (!$('overlay').hidden) closeGuide()}
+  if (!$('overlay').hidden && e.key==='Tab') {e.preventDefault();$('close').focus()}
+});
+function closeGuide() {$('overlay').hidden=true;document.body.style.overflow='';$('guide').focus()}
+$('guide').onclick=()=>{$('overlay').hidden=false;document.body.style.overflow='hidden';$('close').focus()};
+$('close').onclick=closeGuide;
+$('overlay').onclick=e=>{if(e.target===$('overlay'))closeGuide()};
+$('atoms').innerHTML=Object.entries(rules.masses).map(([k,v])=>'<span>'+k+' &nbsp;'+v+' Da</span>').join('');
+function setFamily(next,initial=false) {
+  if(!initial && next===sp)return;
+  const state={head,lyso,tab,bond,selected,a:first.value,b:second.value,ordered:ordered.checked};
+  if(!initial) {if(sp)savedSP=state;else savedGP=state}
+  sp=next;
+  document.body.classList.toggle('sp',sp);
+  $('familySP').setAttribute('aria-pressed',String(sp));$('familyGP').setAttribute('aria-pressed',String(!sp));
+  $('bondSetting').hidden=sp;$('gpSetting').hidden=sp;ordered.parentNode.hidden=sp;$('swap').hidden=sp;$('spHelp').hidden=!sp;
+  $('headTitle').textContent=sp?'鞘脂类别':'头基类型';$('chainTitle').textContent=sp?'链组成':'脂肪酰基链';
+  $('chainFormat').textContent=sp?'长链碱基 / N-酰基':'碳数 : 双键数';
+  first.placeholder=sp?'如 d18:1':'如 16:0';second.placeholder=sp?'如 16:0':'如 18:1';
+  names.acyl=sp?'N-酰基':'酰基碎片';$('acylTab').firstChild.nodeValue=names.acyl+' ';
+  $('heads').innerHTML='';$('examples').innerHTML='';
+  for(const [id,h] of Object.entries(sp?spClasses:rules.heads)){
+    const btn=document.createElement('button');btn.dataset.head=id;btn.title=h.name;btn.textContent=id;
+    btn.onclick=()=>{head=id;if(/Cer$/.test(id)&&id!=='Cer')tab='ead';routeOpen=false;selected="";refresh()};$('heads').appendChild(btn);
+  }
+  (sp?spExamples:presets).forEach(([id,a,b,text],i)=>{
+    const btn=document.createElement('button');btn.className='example';
+    btn.innerHTML='<strong>'+(b||sp?id:'L'+id)+' '+a+(b?(sp||/^[OP]-/.test(a)?'/':'_')+b:'')+'</strong><span>'+text+'</span>'+icon('arrow');
+    btn.onclick=()=>usePreset(i);$('examples').appendChild(btn);
+  });
+  for(const [id,items] of [['optionsA',sp?bases:options],['optionsB',sp?[...options.slice(3),'h16:0','h18:0','h24:0']:options]]){
+    $(id).innerHTML=items.map(v=>'<button>'+v+'</button>').join('');
+  }
+  const old=sp?savedSP:savedGP;
+  if(!old){usePreset(0);return}
+  head=old.head;selected=old.selected;bond=old.bond;lyso=old.lyso;tab=old.tab;first.value=old.a;second.value=old.b;ordered.checked=old.ordered;routeOpen=false;refresh();
+}
+function usePreset(i) {
+  const [id,a,b,label]=(sp?spExamples:presets)[i];head=id;first.value=a;second.value=b||(sp?'16:0':'18:1');lyso=!sp&&!b;
+  ordered.checked=false;tab=label.startsWith('EAD')?'ead':'product';routeOpen=false;bond='acyl';selected='';refresh();
+}
+$('familyGP').onclick=()=>setFamily(false);$('familySP').onclick=()=>setFamily(true);
+$('gp').onclick=()=>{lyso=false;refresh()};
+$('lyso').onclick=()=>{lyso=true;refresh()};
+$('swap').onclick=()=>{[first.value,second.value]=[second.value,first.value];refresh()};
+$('reset').onclick=()=>usePreset(0);
+ordered.onchange=refresh;
+all('[data-bond]').forEach(btn=>btn.onclick=()=>{
+  bond=btn.dataset.bond;first.value=first.value.trim().replace(/^[PO]-/i,'');
+  selected='';if(tab!=='ead')tab='product';refresh();
+});
+pickPre.onchange=()=>{selected=pickPre.value;refresh();pickPre.focus()};
+for (const el of [first,second]) {
+  el.oninput=()=>{closeMenus();el.value=el.value.replace(/：/g,':');refresh()};
+  el.onkeydown=e=>{
+    if(e.key==='ArrowDown'){e.preventDefault();const b=el.parentNode.querySelector('.pick');toggleMenu(b);
+      const m=$(b.getAttribute('aria-controls'));if(!m.hidden)(m.querySelector('.current')||m.querySelector('button')).focus()}
+    if(e.key==='Enter'){el.blur();closeMenus()}
+  };
+  el.onfocus=()=>el.select();
+}
+function refresh() {
+  picked=null;hideTip();
+  $('gp').setAttribute('aria-pressed',String(!lyso));$('lyso').setAttribute('aria-pressed',String(lyso));
+  const classes=sp?spClasses:rules.heads;
+  const single=lyso||head==='SPH';
+  if(!sp&&/^[PO]-/i.test(first.value.trim())){
+    bond=first.value.trim()[0].toUpperCase()==='P'?'vinyl-ether':'ether';
+    first.value=first.value.trim().slice(2);selected='';if(tab!=='ead')tab='product';
+  }
+  const isEther=!sp&&bond!=='acyl';
+  const prefix=sp?'':rules.ms2.bonds[bond];
+  all('[data-bond]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.bond===bond)));
+  $('bondName').textContent={acyl:'酯键',ether:'烷基醚','vinyl-ether':'缩醛磷脂'}[bond];
+  $('bondHelp').hidden=!isEther;
+  $('bondHelp').textContent=bond==='ether'?'链 A 为 sn-1 烷基醚，只有酯链生成脂肪酸碎片。':'双键数不计入乙烯基醚固有的双键。';
+  if(!sp)$('chainTitle').textContent=isEther?'链组成':'脂肪酰基链';
+  if(isEther){ordered.checked=!single;ordered.parentNode.hidden=true}
+  else if(!sp)ordered.parentNode.hidden=false;
+  all('#heads button').forEach(b=>{
+    b.setAttribute('aria-pressed',String(b.dataset.head===head)); b.textContent=(lyso?'L':'')+b.dataset.head;
+    b.title=(lyso?'溶血':'')+classes[b.dataset.head].name;
+  });
+  const family=(lyso?'溶血':'')+classes[head].name;
+  $('fullName').textContent=family;$('hydroxyHelp').hidden=single;
+  second.disabled=second.parentNode.querySelector('button').disabled=single;
+  ordered.disabled=$('swap').disabled=single||sp||isEther;
+  second.parentNode.classList.toggle('disabled',single);ordered.parentNode.classList.toggle('off',single);
+  if(single||sp)ordered.checked=false;
+  $('aLabel').textContent=sp?'LCB':isEther?prefix:ordered.checked?'sn-1':'链 A';
+  $('bLabel').textContent=sp?'N-酰基':ordered.checked?'sn-2':'链 B';
+  $('lcbTab').hidden=!sp;$('acylTab').hidden=head==='SPH'||(lyso&&isEther);$('headTab').hidden=sp&&head!=='SM';
+  if($(tab+'Tab').hidden)tab='product';
+  let valid=true;
+  const clean=[];
+  [first,second].forEach((input,i)=>{
+    const err=$(i?'errB':'errA');let msg='';
+    try {
+      if(!input.disabled){
+        const type=sp?(i?'NAcyl':'LCB'):'GP';
+        const value=chainWithPositions(!sp&&!i?prefix+input.value.trim():input.value,type);
+        clean[i]=value;
+        if(sp)(i?engine.nAcyl:engine.lcb)(value);
+        else engine.chain(!i?value.replace(/^[OP]-/i,''):value);
+      }
+    } catch(e){msg=e.message;valid=false}
+    err.textContent=msg;err.hidden=!msg;input.setAttribute('aria-invalid',String(!!msg));input.parentNode.classList.toggle('invalid',!!msg);
+  });
+  $('results').hidden=!valid;$('empty').hidden=valid;$('export').disabled=!valid;
+  if(!valid){data=null;return}
+  data=engine.calculate(head,clean,ordered.checked);
+  if(!data.precursors[selected])selected=sp||isEther?'H':head==='PC'?'HCOO':'-H';
+  const ps=Object.entries(data.precursors).sort((a,b)=>b[1].z-a[1].z);
+  pickPre.innerHTML=[1,-1].map(z=>'<optgroup label="'+(z===1?'ESI+ 正离子':'ESI− 负离子')+'">'+ps.filter(([,p])=>p.z===z).map(([key,p])=>
+     '<option value="'+key+'">'+p.label+'  ·  '+p.mz+'</option>').join('')+'</optgroup>').join('');
+  pickPre.value=selected;
+  if(location.protocol!=='file:'){
+    const lipidClass=data.name.split(' ')[0];
+    const chainA=(sp?'':rules.ms2.bonds[bond])+first.value.trim();
+    const chainB=second.disabled?'':(sp||data.ordered?'/':'_')+second.value.trim();
+    mzmlLink.href='/mzml?target='+encodeURIComponent(lipidClass+' '+chainA+chainB);
+  }
+  $('lipid').textContent=data.name;$('formula').innerHTML=sub(data.formula);$('mass').textContent=data.neutral_mass;
+  $('mass').title=data.exact_neutral_mass+' Da';$('classLabel').textContent=family;
+  rows=makeRows(data);
+  rows.product=data.ms2_by_precursor[selected];
+  rows.ms.sort((a,b)=>b.z-a.z);
+  for(const r of rows.ms)if(!r.hint)r.hint=pHints[r.id]||'理论参考';
+  $('pathCSV').hidden=tab!=='product'||rows.product.length===0;
+  Object.keys(rows).forEach(k=>$(k+'Tab').querySelector('span').textContent=rows[k].length);
+  if(tab==='ead')updateEad();
+  renderTable();drawGraph();
+}
+function makeRows(d) {
+  const groups={acyl:[],ms:[],head:[],lcb:[]};
+  if(d.family==='SP'){
+    const base={...d.lcb_fragments[0],label:'[LCB+H]+'};
+    groups.lcb=d.lcb_fragments.map(r=>({...r,chain:d.lcb.label,position:'LCB',route:r.loss_mass?base:null}));
+    groups.acyl=d.acyl_fragments.map(r=>({...r,chain:d.n_acyl.label,position:'N-酰基',route:r.loss_mass?d.routes[0]:null,
+      path:r.series||'',name:(r.series?r.series+' · ':'')+r.name}));
+    const sm=d.head==='SM',sph=d.head==='SPH';
+    const hints={H:'质子化',Na:'钠加合',K:'钾加合',NH4:'铵加合','-H':sm||sph?'通常较弱':'去质子化',
+      HCOO:sph?'通常较弱':'甲酸根加合',CH3COO:sph?'通常较弱':'乙酸根加合'};
+    groups.ms=Object.entries(d.precursors).map(([id,r])=>({...r,id,name:r.label,hint:hints[id]}));
+    for(const r of d.source_ions){
+      const delta=engine.mass(r.formula,1)-engine.mass(d.formula);
+      groups.ms.splice(4,0,{...r,source:true,hint:r.name,offset:engine.fixed(delta),exact_offset:engine.fixed(delta,8)});
+    }
+    groups.head=d.head_fragments.slice().sort((a,b)=>b.z-a.z);
+    return groups;
+  }
+  d.acyl_fragments.forEach((a,i)=>{
+    const base={chain:a.acyl_label,idx:i+(d.ether?1:0),acylIndex:i,position:d.ordered?'sn-'+(i+1+(d.ether?1:0)):'链 '+(i?'B':'A'),z:-1};
+    groups.acyl.push({...base,name:'羧酸根离子',kind:'rcoo',formula:a.rcoo_formula,mz:a.rcoo_mz,exact_mz:a.exact_rcoo_mz});
+    for(const [j,l] of a.losses.entries()){
+      for (const k of ['ketene','fa']){
+        const r=d.routes[j];
+        groups.acyl.push({...base,kind:k,name:k==='fa'?'丢失游离脂肪酸':'丢失烯酮',route:r,
+          path:d.routes.length>1?(j?'次路径':'主路径'):'',weak:d.lyso&&k==='ketene',
+          loss_formula:a[k+'_formula'],loss_mass:a[k+'_mass'],exact_loss_mass:a['exact_'+k+'_mass'],
+          formula:l['nl_'+k+'_formula'],mz:l['nl_'+k+'_mz'],exact_mz:l['exact_nl_'+k+'_mz']});
+      }
+    }
+    if(a.co2_loss_mz)groups.acyl.push({...base,name:'羧酸根脱 CO₂',kind:'co2',mz:a.co2_loss_mz,
+      exact_mz:a.exact_co2_loss_mz,formula:a.co2_loss_formula,loss_formula:'CO2',loss_mass:d.co2_mass,
+      exact_loss_mass:d.exact_co2_mass,from:a.exact_rcoo_mz});
+  });
+  const pc=d.head==='PC';
+  const hints={H:['PE','PC'].includes(d.head)?'常见质子化峰':'质子化离子',Na:'钠加合',K:'钾加合',
+    NH4:['PG','PI','PA'].includes(d.head)?'含铵流动相常见':'铵加合','-H':pc?'通常较弱':'常用母离子',
+    HCOO:pc?'甲酸体系常用':'甲酸根加合',CH3COO:pc?'乙酸体系常用':'乙酸根加合'};
+  groups.ms=Object.entries(d.precursors).map(([id,p])=>({...p,id,name:p.label,hint:hints[id]}));
+  groups.head=d.head_fragments.slice().sort((a,b)=>b.z-a.z);
+  return groups;
+}
+function routeBlock() {
+  const r=data.routes[0];
+  const note={demethylated:'先去甲基化',direct:'直接丢失',serine:'先脱丝氨酸残基'}[r.id];
+  let content='';
+  if(r.via.length) {
+    for(const v of r.via) {
+      const p=data.precursors[v.precursor];
+      content+='<p>'+ionText(p.label)+' 丢失'+v.name+' '+sub(v.formula)+'（'+v.loss_mass+' Da）<br><code>'+p.exact_mz+' − '+v.exact_loss_mass+' = '+r.exact_mz+'</code></p>';
+    }
+  } else content='<p>由中性分子去质子形成 '+formula(r.formula,-1)+'，再分别减去'+(sp?'脂肪酰胺':'各链的脂肪酸')+'或烯酮质量。<br><code>'+data.exact_neutral_mass+' − '+data.precursors['-H'].exact_offset.slice(1)+' = '+r.exact_mz+'</code></p>';
+  if(r.id==='serine')content+='<p>主路径的中间体等同于对应的 '+(data.lyso?'LPA':'PA')+' 去质子化离子。次路径直接从 '+ionText(data.routes[1].label)+' 丢失脂肪酸或烯酮。</p>';
+  if(r.id==='demethylated')content+='<p>以上加合物均为去甲基化产物 '+formula(r.formula,-1)+' 的来源。后续只从该离子扣除'+(sp?'脂肪酰胺':'脂肪酸')+'或烯酮。</p>';
+  const routeTag=(rt,i)=>'<span class="routeIon"><span>'+(data.routes.length>1?(i?'次路径 ':'主路径 '):'')+ionText(rt.label)+'</span><strong>'+rt.mz+'</strong></span>';
+  return '<div class="route"><button id="routeToggle" class="routeTop" aria-controls="routeBody" aria-expanded="'+routeOpen+'">'+icon('route')+'<b>有效母离子 <i>m/z</i></b>'+data.routes.map(routeTag).join('')+
+    (data.routes.length===1?'<span class="caption">'+note+'</span>':'')+icon('down')+'</button><div class="routeBody" id="routeBody" '+(routeOpen?'':'hidden')+'>'+content+'</div></div>';
+}
+function derivation(r) {
+  const ion=formula(r.formula,r.z);
+  if(tab==='product'){
+    const origin=ionText(r.start_label);
+    if(r.loss_mass)return origin+' 丢失 '+sub(r.loss_formula)+'（'+r.loss_mass+' Da），得到 '+ion+'。<br><code>'+r.exact_start_mz+' − '+r.exact_loss_mass+' = '+r.exact_mz+'</code>';
+    return (r.position?r.position+' · '+r.chain+'　':'')+ion+'　<code>'+engine.fixed(engine.mass(r.formula),8)+(r.z===1?' − ':' + ')+rules.masses.e+' = '+r.exact_mz+'</code>';
+  }
+  if(tab==='ms'&&!r.source)return '中性质量加上经电子校正的离子质量偏移量。<br><code>'+data.exact_neutral_mass+(r.offset.startsWith('-')?' − ':' + ')+r.exact_offset.replace('-','')+' = '+r.exact_mz+'</code>';
+  if(r.loss_mass) {
+    const from=r.route||data.precursors[r.precursor];
+    const label=from?ionText(from.label):'[RCOO]⁻';
+    return label+' 丢失 '+sub(r.loss_formula)+'（'+r.loss_mass+' Da），得到 '+ion+'。<br><code>'+(from?from.exact_mz:r.from)+' − '+r.exact_loss_mass+' = '+r.exact_mz+'</code>'+(r.weak?'　溶血磷脂的烯酮丢失可能较弱，仅供理论参考。':'');
+  }
+  const atom=engine.fixed(engine.mass(r.formula),8);
+  const hint=tab==='lcb'?'长链碱基质子化得到 ':sp&&tab==='acyl'?'由 N-酰基组成计算 ':r.kind==='rcoo'?'游离脂肪酸 '+sub(data.acyl_fragments[r.acylIndex??r.idx].fa_formula)+' 去质子形成 ':r.precursor?'来自 '+ionText(data.precursors[r.precursor].label)+' 的 ':'固定头基碎片 ';
+  return hint+ion+'。<br><code>'+atom+(r.z===1?' − ':' + ')+rules.masses.e+' = '+r.exact_mz+'</code>';
+}
+function renderTable() {
+  $('eadControls').hidden=tab!=='ead';
+  $('eadCSV').hidden=$('eadJSON').hidden=true;
+  if(tab==='ead'){
+    $('precursorControl').hidden=true;
+    $('pathCSV').hidden=true;
+    $('tablePanel').classList.add('product');
+    all('.tabs button').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===tab));b.tabIndex=b.dataset.tab===tab?0:-1});
+    $('tablePanel').setAttribute('aria-labelledby','eadTab');
+    $('copy').disabled=!rows.ead?.length;
+    renderEadTable();return;
+  }
+  const seq=rows[tab],byIon=tab==='product';
+  $('tablePanel').classList.toggle('product',byIon);
+  $('precursorControl').hidden=!byIon;
+  $('pathCSV').hidden=!byIon||seq.length===0;
+  $('copy').disabled=!seq.length;
+  if(byIon){
+    const p=data.precursors[selected],mid=seq.find(r=>r.kind==='intermediate');
+    $('routeHint').innerHTML=selected==='-CH3'?'直接从去甲基化离子计算':mid?
+      '先生成 <span class="formula">'+ionText(mid.name.includes('去甲基')?'[M-CH3]-':mid.name.includes('脱氨')?'[M+H]+':mid.name.includes('丝氨酸')?'[M-H-C3H5NO2]-':'[M-H]-')+' <b>'+mid.mz+'</b></span>':
+      rules.ms2.metals.includes(selected)?'碱金属加合路径':p.z>0?'非金属加合路径':'负离子路径';
+  }
+  all('.tabs button').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===tab));b.tabIndex=b.dataset.tab===tab?0:-1});
+  $('tablePanel').setAttribute('aria-labelledby',tab+'Tab');
+  const titles={product:['归属','碎片 / 路径','产物离子式','本步丢失 / Da','产物 m/z'],lcb:['模式','长链碱基碎片','产物离子式','中性丢失 / Da','产物 m/z'],acyl:['酰基链','碎片归属','产物离子式','中性丢失 / Da','产物 m/z'],
+    ms:['模式','加合离子','离子式','质量偏移 / Da','母离子 m/z'],
+    head:['模式','碎片归属','产物离子式','中性丢失 / Da','产物 m/z']}[tab];
+  if(!seq.length){
+    $('tablePanel').innerHTML='<p class="emptyData">本模型尚未为该加合物配置特征碎片。可切换到 [M+H]⁺ 查看非金属加合路径。</p>';return;
+  }
+  let html=tab==='acyl'?routeBlock():'';
+  if(tab==='lcb'){
+    const b=data.lcb;
+    html='<div class="route"><div class="routeTop">'+icon('flask')+'<b>'+b.label+'</b><span>'+sub(b.formula)+'</span><strong>'+b.neutral_mass+' Da</strong><span>游离碱基 · '+b.hydroxyls+' 个羟基</span></div></div>';
+  }
+  if(tab==='ms'&&sp){titles[1]='离子形式';titles[4]='离子 m/z'}
+  if(tab==='acyl'&&sp)titles[0]='N-酰基';
+  html+='<div class="tableWrap"><table aria-label="'+names[tab]+'"><thead><tr>'+titles.map((t,i)=>'<th scope="col" class="'+(i>2?'num':'')+'">'+t+'</th>').join('')+'</tr></thead><tbody>';
+  seq.forEach((r,i)=>{
+    const group=byIon?(r.chain?'<span class="tag '+(r.position==='sn-2'||r.position==='链 B'?'b':'')+'">'+r.chain+'</span>':'<span class="mode '+(r.z===1?'pos':'')+'">'+(r.kind==='intermediate'?'中间体':r.kind.includes('head')?'头基':r.kind==='choline'?'胆碱':'母离子')+'</span>'):tab==='acyl'?(data.ordered?'<span class="chainId">'+r.position+'</span>':'')+'<span class="tag '+(r.idx?'b':'')+'">'+r.chain+'</span>':
+      '<span class="mode '+(r.z===1?'pos':'')+'">ESI'+(r.z===1?'+':'−')+'</span>';
+    const kind=byIon?r.name+(r.loss_mass&&r.start_label!==data.precursors[selected].label?'<span class="note">起点 '+ionText(r.start_label)+' · '+r.start_mz+'</span>':r.position?'<span class="note">'+r.position+'</span>':''):tab==='ms'?ionText(r.label)+'<span class="note">'+r.hint+'</span>':r.name+
+      (r.kind==='rcoo'?'<span class="note">[RCOO]⁻</span>':'')+(r.path&&!r.series?'<span class="note">'+r.path+'</span>':'')+
+      (r.weak?'<span class="weak">弱信号 / 理论参考</span>':'')+
+      (r.precursor&&!r.route?'<span class="note">'+ionText(data.precursors[r.precursor].label)+'</span>':'');
+    const val=tab==='ms'?(r.offset[0]==='-'?'−'+r.offset.slice(1):'+'+r.offset):r.loss_mass;
+    const divider=i>0&&(r.z!==seq[i-1].z||r.idx!==seq[i-1].idx);
+    html+='<tr class="dataRow'+(divider?' divider':'')+(picked===r.mz?' selected':'')+'" data-mz="'+r.mz+'" data-index="'+i+'"><td>'+group+'</td><td class="kind">'+kind+
+      '</td><td class="ionFormula form">'+formula(r.formula,r.z)+'</td><td class="num numeric loss" data-mobile="'+(val?(tab==='ms'?'偏移 ':'丢失 '):'')+'">'+(val||minus)+'</td>'+
+      '<td class="mz"><button aria-label="查看 '+r.mz+' 的计算过程" aria-expanded="false" aria-controls="detail'+i+'">'+r.mz+icon('down')+'</button></td></tr>'+
+      '<tr class="calc" id="detail'+i+'" hidden><td colspan="5">'+derivation(r)+'</td></tr>';
+  });
+  html+='</tbody></table></div>';
+  let notes=[];
+  if(byIon){
+    if(selected==='-CH3')notes.push('已选择 [M−CH₃]⁻，后续中性丢失不再扣减甲基。');
+    if(rules.ms2.metals.includes(selected)&&rules.ms2.headgroups[head])notes.push('头基金属盐按头基少一个氢、加一个 '+selected+' 计算。协同丢失保留产物的正电荷。');
+    if(data.ether)notes.push('sn-1 为醚链，不生成羧酸根、酰基正离子、脂肪酸或烯酮丢失。');
+    if(sp&&head==='SM'&&selected==='Na')notes.push('磷酸胆碱与甲醛联合丢失的质量包含 CH₂O 的 30.0106 Da。');
+    if(seq.some(r=>r.kind==='choline_fa'))notes.push('胆碱断裂与脂肪酸组合丢失为理论候选，需结合实测谱图确认。');
+    if(head!=='PA'&&seq.some(r=>r.kind==='vinyl_ether'))notes.push('头基醇和烯基链醇按净增量各加一分子水计算，该组合为理论候选。');
+    if(sp&&head==='SM'&&data.lcb.hydroxyls===1)notes.push('假定碱基 C₁ 有可连接头基的羟基，不适用于 1-脱氧碱基。');
+  }else if(sp){
+    if(tab==='ms')notes.push(data.ionization_note);
+    if(tab==='acyl'){
+      notes.push(head==='SM'?'先去甲基化，再计算 N-酰基丢失。S、T、U 为高碰撞能量下的候选离子。':'从去质子化母离子计算烯酮和脂肪酰胺丢失，同时列出再脱水的产物。');
+      if(new Set(seq.map(r=>r.exact_mz)).size<seq.length)notes.push('部分产物的 m/z 相同。表格保留各项归属，图中重合峰共用一个位置。');
+      if(data.n_acyl.hydroxy)notes.push('N-酰基含一个额外的氧，相关离子按保留 α-羟基计算。');
+    }
+    if(tab==='lcb'){
+      if(head==='SM')notes.push('SM 的长链碱基碎片可能较弱，通常需要较高碰撞能量。');
+      if(data.lcb.hydroxyls===1)notes.push('单羟基碱基仅列出元素组成允许的单脱水峰。');
+      else notes.push('脱两分子水的产物 m/z 为 '+data.lcb_fragments[2].mz+'。脱水并丢失甲醛的通道假设碱基具有 C₁ 羟甲基。');
+    }
+    if(tab==='head')notes.push('SM 与 PC 共有磷酸胆碱离子 184.0733。此模型不列入 PC 的 224.0682、226.0839、224.0693 和 242.0799 甘油骨架碎片。');
+    if(head==='SM'&&data.lcb.hydroxyls===1)notes.push('m 仅指定羟基数。此处假设 C₁ 有可连接头基的羟基，结果不适用于 1-脱氧碱基。');
+  }else if(tab==='acyl'){
+    if(data.lyso){
+      const a=data.acyl_fragments[0], overlap=rows.head.find(h=>h.z===-1&&h.exact_mz===a.losses[0].exact_nl_fa_mz);
+      notes.push((data.head==='PS'?'主路径中，':'')+'失去游离脂肪酸后不再含酰基'+(overlap?'，产物与'+overlap.name+'离子峰重合（m/z '+a.nl_fa_mz+'）。':'。'));
+    }
+    if(data.sn_note)notes.push(data.sn_note);
+    if(data.acyl_fragments.some(a=>a.co2_loss_mz))notes.push('碳数 ≥ 20 且双键数 ≥ 4，已列出羧酸根再丢失 CO₂（'+data.co2_mass+' Da）的理论峰。');
+  } else if(tab==='ms'){
+    notes.push(head==='PC'?'负离子模式下优先参考甲酸根或乙酸根加合物。去甲基化后再计算酰基中性丢失。':'负离子模式下通常参考 [M−H]⁻。加合离子是否检出取决于流动相和离子源条件。');
+  } else notes.push('标有母离子和中性丢失质量的行显示丢失后的产物 m/z。固定头基离子不随酰基链变化。');
+  if(notes.length)html+='<div class="notes">'+notes.map(n=>'<p>'+n+'</p>').join('')+'</div>';
+  $('tablePanel').innerHTML=html;
+  if($('routeToggle'))$('routeToggle').onclick=()=>{
+    routeOpen=!routeOpen;$('routeToggle').setAttribute('aria-expanded',String(routeOpen));$('routeBody').hidden=!routeOpen;
+  };
+  all('.dataRow').forEach(tr=>{
+    tr.onclick=()=>{
+      if(window.getSelection().toString()&&tr.contains(window.getSelection().anchorNode))return;
+      const b=tr.querySelector('button'),detail=tr.nextElementSibling;
+      const open=detail.hidden;detail.hidden=!open;b.setAttribute('aria-expanded',String(open));
+      tr.classList.toggle('expanded',open);picked=open?tr.dataset.mz:null;markPicked();
+    };
+    tr.onmouseenter=()=>markPeak(tr.dataset.mz);tr.onmouseleave=()=>markPeak(picked);
+  });
+}
+function markPeak(mz) {
+  all('.peak').forEach(g=>g.classList.toggle('hot',g.dataset.mz===mz));
+}
+function markPicked(){
+  all('.dataRow').forEach(tr=>tr.classList.toggle('selected',tr.dataset.mz===picked));markPeak(picked);
+}
+all('.tabs button').forEach((b,i,buttons)=>{
+  b.onclick=()=>{tab=b.dataset.tab;picked=null;if(tab==='ead')updateEad();renderTable();drawGraph();markPicked()};
+  b.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+    e.preventDefault();const visible=buttons.filter(btn=>!btn.hidden),n=visible.length;
+    const next=visible[e.key==='Home'?0:e.key==='End'?n-1:(visible.indexOf(b)+(e.key==='ArrowLeft'?n-1:1))%n];
+    next.click();next.focus();
+  }
+});
+function hideTip() {$('graphTip').hidden=true}
+function getPeaks() {
+  const map=new Map();
+  function append(type,mz,label){
+    if(!map.has(mz))map.set(mz,{type,mz,items:[]});
+    map.get(mz).items.push({type,label});
+  }
+  if(tab==='ead'){
+    for(const r of rows.ead||[])append(eadObserved?.matches[r.id]?'eff':r.source_chain?'acyl':'head',r.mz,r.name+(r.source_chain?' · '+r.source_chain:''));
+    return [...map.values()].sort((a,b)=>Number(a.mz)-Number(b.mz));
+  }
+  if(tab==='product'){
+    for(const r of rows.product)append(r.kind==='intermediate'?'eff':r.chain?'acyl':'head',r.mz,(r.chain?r.chain+' · ':'')+r.name);
+    return [...map.values()].sort((a,b)=>Number(a.mz)-Number(b.mz));
+  }
+  if(sp&&tab!=='acyl'){
+    for(const r of rows[tab])append(r.z===1?'acyl':'head',r.mz, (r.z===1?'ESI+ · ':'ESI− · ')+(tab==='ms'?ionText(r.label):r.name));
+    return [...map.values()].sort((a,b)=>Number(a.mz)-Number(b.mz));
+  }
+  data.routes.forEach(r=>append('eff',r.mz,'有效母离子 '+ionText(r.label)));
+  rows.acyl.forEach(r=>append('acyl',r.mz,r.position+' · '+r.chain+' '+r.name+(r.path?' · '+r.path:'')));
+  if(!sp)rows.head.filter(r=>r.z===-1).forEach(r=>append('head',r.mz,r.name));
+  return [...map.values()].sort((a,b)=>Number(a.mz)-Number(b.mz));
+}
+function drawGraph() {
+  if(!data)return;
+  hideTip();
+  const host=$('graph'),w=host.clientWidth,h=host.clientHeight;
+  if(!w)return;
+  const mode=tab==='ead'?'EAD':tab==='product'?(data.precursors[selected].z===1?'ESI+':'ESI−'):!sp||tab==='acyl'?'ESI−':tab==='lcb'?'ESI+':'ESI±';
+  $('graphTitle').textContent=mode+' 理论峰位'+(tab==='ead'&&eadResult?' · '+eadResult.precursor.label:tab==='product'?' · '+data.precursors[selected].label:sp?' · '+names[tab]:'');
+  const legend=tab==='ead'?[['acyl','链 / 骨架'],['head','头基'],['eff','已匹配']].filter(([k])=>getPeaks().some(p=>p.type===k)):tab==='product'?[['acyl','链碎片'],['head','头基 / 丢失'],['eff','中间体']].filter(([k])=>getPeaks().some(p=>p.type===k)):sp?(tab==='acyl'?[['acyl','N-酰基碎片'],['eff','有效母离子']]:tab==='lcb'?[['acyl','长链碱基']]:[['acyl','ESI+'],['head','ESI−']]):[['acyl','酰基碎片'],['head','头基碎片'],['eff','有效母离子']];
+  $('legend').innerHTML=legend.map(([c,s])=>'<span class="'+c+'">'+s+'</span>').join('');
+  host.setAttribute('aria-label',mode+' 理论峰位，线高不代表丰度');
+  const peaks=getPeaks();
+  if(!peaks.length){host.innerHTML='<p class="noPeaks">暂无该路径的理论峰位</p>';return}
+  const max=Number(peaks[peaks.length-1].mz);
+  // Sphingolipid tabs show one ion family, often tightly grouped in m/z.
+  const min=Number(peaks[0].mz), span=max-min;
+  const zoom=(sp||tab==='product'||tab==='ead')&&span>=1&&max<1e6;
+  const target=(zoom?span*1.1:max)/(w>680?8:w>420?6:4), power=Math.pow(10,Math.floor(Math.log10(target)));
+  const step=[1,1.5,2,2.5,5,10].map(v=>v*power).find(v=>v>=target);
+  const low=zoom?Math.max(0,Math.floor((min-span*.05)/step)*step):0;
+  const end=Math.ceil((zoom?max+span*.05:max*1.025)/step)*step, start=zoom?17:11,right=w-32,base=h-24;
+  const x=v=>start+(right-start)*(v-low)/(end-low);
+  let svg='<svg width="'+w+'" height="'+h+'" aria-label="'+mode+' 理论质荷比分布"><line x1="'+start+'" x2="'+right+'" y1="'+base+'" y2="'+base+'" stroke="#8aacb5" opacity=".65"/>';
+  for(let i=0;i<=Math.round((end-low)/step);i++){
+    const value=low+i*step, xx=x(value),tick=value>=1000000?value.toExponential(0).replace('+',''):String(value);
+    svg+='<line x1="'+xx+'" y1="11" x2="'+xx+'" y2="'+base+'" stroke="#bbdadf" stroke-opacity=".13" stroke-dasharray="3 5"/><text class="tick" text-anchor="middle" x="'+xx+'" y="'+(h-5)+'">'+tick+'</text>';
+    if(value<end)for(let j=1;j<5;j++) {
+      let q=x(value+j*step/5);
+      svg+='<path d="M'+q+' '+base+'v-4" stroke="#acc7ce" stroke-opacity=".45"/>';
+    }
+  }
+  svg+='<text class="tick" text-anchor="end" x="'+w+'" y="'+(base-3)+'">m/z</text>';
+  // Labels occupy independent lanes. All stems terminate at the same height.
+  const placed=[[],[],[]], top=base-36;
+  for (const p of peaks.slice().sort((a,b)=>['eff','acyl','head'].indexOf(a.type)-['eff','acyl','head'].indexOf(b.type))) {
+    const xx=x(+p.mz), len=p.mz.length*(w<500?6.5:7.15)+7;
+    if(len>w/2)continue;
+    for(const shift of [0,-.43,.43,-.8,.8]) {
+      const cx=Math.min(w-len/2,Math.max(len/2,xx+len*shift));
+      const lane=placed.findIndex(list=>list.every(([a,b])=>a>cx+len/2||b<cx-len/2));
+      if(lane<0)continue;
+      p.label={x:cx,y:top-10-lane*(w<500?16:19)};
+      placed[lane].push([cx-len/2,cx+len/2]);break;
+    }
+  }
+  // Draw leaders behind every text label, including labels of adjoining peaks.
+  for (const p of peaks) {
+    const xx=x(+p.mz),l=p.label;
+    if(l&&(Math.abs(l.x-xx)>1||top-l.y>14)) {
+      svg+='<path class="'+p.type+'" d="M'+xx+' '+(top-4)+' L'+l.x+' '+(l.y+4)+'" stroke="var(--mark)" stroke-opacity=".48" stroke-width="1" fill="none" pointer-events="none"/>';
+    }
+  }
+  peaks.forEach((p,i)=>{
+    const xx=x(+p.mz),l=p.label;
+    const title=p.items.map(v=>v.label.replace(/<[^>]*>/g,'')).join('，');
+    svg+='<g class="peak '+p.type+(p.mz===picked?' hot':'')+'" role="button" tabindex="0" aria-label="'+p.mz+' '+title+'" data-index="'+i+'" data-mz="'+p.mz+'">'+
+      '<path class="stick" d="M'+xx+' '+base+' V'+top+'" stroke-width="2.3"/><circle cx="'+xx+'" cy="'+top+'" r="3"/>';
+    if(l){
+      svg+='<text text-anchor="middle" x="'+l.x+'" y="'+l.y+'">'+p.mz+'</text>';
+    }
+    svg+='<rect x="'+(xx-6)+'" y="'+(top-5)+'" width="12" height="'+(base-top+6)+'" fill="transparent"/></g>';
+  });
+  host.innerHTML=svg+'</svg>';
+  all('.peak',host).forEach((g,i)=>{
+    const p=peaks[i],show=()=>{
+      const tip=$('graphTip');
+      const close=peaks.filter(q=>q!==p&&Math.abs(x(+p.mz)-x(+q.mz))<3.5);
+      tip.innerHTML=[p,...close].map(q=>'<b>m/z '+q.mz+'</b>'+q.items.map(v=>'<p>'+v.label+'</p>').join('')).join('<hr>');
+      tip.hidden=false; const width=tip.offsetWidth;
+      const left=host.offsetLeft+x(+p.mz);
+      tip.style.left=Math.max(8,Math.min(host.parentNode.clientWidth-width-8,left+(left+width+22<host.parentNode.clientWidth?14:-width-14)))+'px';
+    };
+    g.onmouseenter=show;g.onmouseleave=hideTip;g.onfocus=show;g.onblur=hideTip;
+    g.onclick=()=>{
+      if(picked===p.mz){picked=null;markPicked();hideTip();return}
+      picked=p.mz;if(!sp&&tab!=='product'&&tab!=='ead')tab=p.type==='head'?'head':'acyl';routeOpen=p.type==='eff';
+      renderTable();markPicked();show();
+    };
+    g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g.onclick()}};
+  });
+}
+if(typeof ResizeObserver==='function')new ResizeObserver(drawGraph).observe($('graph'));
+else window.addEventListener('resize',drawGraph);
+function exportMatrix(only) {
+  const result=[['脂质','中性分子式','中性质量 (Da)','类别','电离模式',sp?'碱基或酰基':'酰基链','位次/编号','归属','路径','起始离子','起始 m/z','中性丢失式','丢失质量 (Da)','离子式','电荷','m/z','未舍入 m/z','备注']];
+  const add=(type,r,source,desc,note='')=>result.push([data.name,data.formula,data.neutral_mass,r.source?'源内脱水':names[type],r.z===1?'ESI+':'ESI-',r.chain||'',r.position||'',r.source?r.label:r.name||r.label,desc||'',
+    source?source.label:'',source?source.mz:'',r.loss_formula||'',r.loss_mass||'',r.formula,r.z,r.mz,r.exact_mz,note]);
+  for(const key of ['ms','eff','lcb','acyl','head']){
+    if(only&&key!==only)continue;
+    if(key==='eff'){
+      for(const r of data.routes){
+        if(!r.via.length)add(key,r,data.precursors['-H'],'直接丢失');
+        else for(const via of r.via)add(key,{...r,loss_formula:via.formula,loss_mass:via.loss_mass},
+          data.precursors[via.precursor],'丢失'+via.name);
+      }
+    } else for(const r of rows[key]){
+      const src=r.kind==='co2'?{label:'[RCOO]-',mz:data.acyl_fragments[r.acylIndex??r.idx].rcoo_mz}:r.route||data.precursors[r.precursor];
+      add(key,r,src,r.path,r.hint||(r.weak?'可能为弱信号，仅供理论参考':key==='acyl'?data.sn_note||'':''));
+    }
+  }
+  if(only==='ead'){
+    return [['脂质','母离子','层','假设','链','断键左碳','离子式','电荷','奇电子','丢失式','丢失质量','理论 m/z','精确 m/z','实测 m/z','实测强度','误差 ppm'],
+      ...(rows.ead||[]).map(r=>{
+        const m=eadObserved?.matches[r.id];
+        return [data.name,eadResult.precursor.label,r.layer,r.hypothesis||'',r.source_chain||'',r.bond||'',r.formula,r.z,r.radical,
+          r.loss_formula||'',r.loss_mass||'',r.mz,r.exact_mz,m?.mz??'',m?.intensity??'',m?.error_ppm??''];
+      })];
+  }
+  if(!only||only==='product'){
+    for(const [id,products] of Object.entries(data.ms2_by_precursor)){
+      if(only&&id!==selected)continue;
+      for(const r of products)add('product',r,{label:r.start_label,mz:r.start_mz},data.precursors[id].label,r.kind);
+    }
+  }
+  return result;
+}
+function download(ext,only=null) {
+  if(!data)return;
+  const isCSV=ext==='csv';
+  const content=isCSV?'\uFEFF'+exportMatrix(only).map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n'):
+    JSON.stringify(only==='ead'?{...eadResult,observed:eadObserved}:data,null,2);
+  const blob=new Blob([content],{type:isCSV?'text/csv;charset=utf-8':'application/json;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=data.name.replace(/[ :/]/g,'-')+(only==='ead'?'-EAD-'+eadResult.adduct:only?'-'+selected:'')+'-LipidMS.'+ext;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  closeMenus();
+}
+$('eadCSV').onclick=()=>download('csv','ead');$('eadJSON').onclick=()=>download('json','ead');
+$('pathCSV').onclick=()=>download('csv','product');
+$('json').onclick=()=>download('json');$('csv').onclick=()=>download('csv');
+$('copy').onclick=async()=>{
+  const text=exportMatrix(tab).map(r=>r.join('\t')).join('\r\n');
+  let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true}catch(e){
+    const tmp=document.createElement('textarea');tmp.value=text;tmp.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(tmp);tmp.select();
+    try{ok=document.execCommand('copy')}catch(ignored){}tmp.remove();$('copy').focus();
+  }
+  toast(ok?'已复制'+names[tab]+'表格':'浏览器未允许复制，请使用导出结果');
+};
+const eadLayers={headgroup:'头基',regio:'区域异构',lcb:'LCB / 酰基骨架',ladder:'碳链阶梯',triplet:'烯丙位伴峰'};
+const eadClasses={E:'trans (E)',Z:'cis (Z)',indeterminate:'Z/E 混合或峰强不足',missing:'缺少独立匹配峰',energy_outside_range:'能量超出判别范围'};
+function chainWithPositions(value, type) {
+  if(!String(value).includes('(')) return value;
+  return eadEngine.parseChain(value,type).label;
+}
+function updateEad() {
+  if(!data)return;
+  const raw=sp?first.value.trim():(rules.ms2.bonds[bond]+first.value.trim());
+  const single=sp?head==='SPH':lyso;
+  $('eadSnWrap').hidden=sp||!single||bond!=='acyl';
+  const sn=$('eadSnWrap').hidden||!$('eadSn').value?null:Number($('eadSn').value);
+  eadNotice='';
+  try{
+    eadResult=eadEngine.generate(head,single?[raw]:[raw,second.value],{adduct:$('eadAdduct').value,ordered:ordered.checked,sn_position:sn});
+    const menu=$('eadHyp'),previous=menu.value;
+    const ids=eadResult.hypotheses.map(h=>h.id);
+    $('eadHypWrap').hidden=ids.length<2;
+    menu.replaceChildren(new Option('全部假设',''),...eadResult.hypotheses.map(h=>new Option(
+      h.chains.map(c=>'sn-'+c.sn_position+' '+c.label).join(' / '),h.id)));
+    if(ids.includes(previous))menu.value=previous;
+    eadObserved=null;
+    if(eadPeaks){
+      try{
+        const energy=$('eadEnergy').value.trim();
+        eadObserved=eadEngine.matchSpectrum(eadResult,eadPeaks,{tolerance:Number($('eadTolerance').value),
+          unit:$('eadUnit').value,energy:energy?Number(energy):null,min_intensity:Number($('eadMin').value)});
+        $('eadImportStatus').textContent=eadPeaks.length+' 个实测峰 · '+Object.keys(eadObserved.matches).length+' 条理论离子记录匹配';
+      }catch(err){$('eadImportStatus').textContent=err.message;}
+    }
+    const layer=$('eadLayer').value,hyp=menu.value;
+    rows.ead=eadResult.fragments.filter(f=>(!hyp||!f.hypothesis||hyp===f.hypothesis)&&(!layer||layer===f.layer||
+      (layer==='diagnostic'&&['headgroup','regio','lcb'].includes(f.layer))||
+      (layer==='triplet'&&f.role==='allylic_diagnostic_pair')));
+    const comments=[...eadResult.notices];
+    const numbered=eadResult.hypotheses[0].chains.filter(c=>c.db_positions?.length);
+    if(numbered.length){
+      const sites=numbered.map(c=>c.label+' · '+c.db_positions.map((k,i)=>'Δ'+k+(c.db_geometries[i]||'')+' (n-'+c.db_omega[i]+')').join(' / '));
+      comments.unshift(sites.join('，')+'。');
+    }
+    if(eadResult.forbidden.length){
+      const bonds=[...new Set(eadResult.forbidden.filter(f=>!hyp||f.hypothesis===hyp).map(f=>f.source_chain+' Δ'+f.bond))];
+      if(bonds.length)comments.push('跳过 C=C 键 '+bonds.join('、')+'。');
+    }
+    if(eadResult.reference_mz.length)comments.push('附件 t18:1 低质量端参考 m/z '+eadResult.reference_mz.join(' / ')+'，组成待确认。');
+    eadNotice=comments.join(' ');
+  }catch(err){eadResult=null;eadObserved=null;rows.ead=[];eadNotice=err.message}
+}
+function renderEadTable() {
+  const panel=$('tablePanel'),seq=rows.ead;
+  $('eadNotice').textContent=eadNotice;
+  $('eadCSV').hidden=$('eadJSON').hidden=!eadResult;
+  const stat=$('eadGeometry');
+  stat.textContent='';
+  if(eadObserved){
+    const geometry=eadObserved.geometry.filter(x=>!$('eadHyp').value||x.hypothesis===$('eadHyp').value);
+    if(!geometry.length)stat.textContent='当前结构缺少可匹配的甲基侧烯丙位峰对。';
+    else stat.innerHTML='<div class="ead-geometry">'+geometry.map(g=>'<div><strong>'+g.source_chain+' · Δ'+g.db_positions.join('/')+
+      ' · n-'+g.omega+'</strong><span>D̄ '+(g.D===null?'—':g.D.toFixed(4))+' · '+eadClasses[g.classification]+'</span><small>'+
+      'I(失氢) '+(g.h_loss?.intensity??'—')+' · I(自由基) '+(g.radical?.intensity??'—')+'</small></div>').join('')+'</div>';
+  }
+  if(!seq.length){panel.innerHTML='<p class="emptyData">当前条件下没有可显示的 EAD 碎片。</p>';return}
+  const head='<thead><tr><th>归属</th><th>碎片 / 键位</th><th>离子式</th><th>中性丢失 / Da</th><th>产物 m/z</th></tr></thead>';
+  const body=seq.map(f=>{
+    const p=eadResult.precursor,observed=eadObserved?.matches[f.id];
+    const source=f.source_chain?'<span class="note">'+f.hypothesis+' · '+f.source_chain+(f.chain?' · '+f.chain:'')+(f.bond?' · n-'+f.omega:'')+'</span>':'';
+    const radical=f.radical?'·':'';
+    const peak=observed?'<span class="ead-match">'+observed.mz.toFixed(4)+' 实测</span>':'';
+    const detail=f.loss_formula?
+      ionText(p.label)+' − '+sub(f.loss_formula)+'　<code>'+p.exact_mz+' − '+f.exact_loss_mass+' = '+f.exact_mz+'</code>':
+      '<code>'+engine.fixed(engine.mass(f.formula),8)+' − '+rules.masses.e+' = '+f.exact_mz+'</code>';
+    const obs=observed?'　实测误差 '+observed.error_ppm.toFixed(2)+' ppm，强度 '+observed.intensity:'';
+    return '<tr class="dataRow '+(picked===f.mz?'selected':'')+'" data-mz="'+f.mz+'"><td><span class="mode">'+eadLayers[f.layer]+
+      '</span></td><td class="kind">'+f.name+source+'</td><td class="ionFormula form">['+sub(f.formula)+']<sup>'+radical+
+      '+</sup></td><td class="num numeric loss" data-mobile="丢失 ">'+(f.loss_mass??minus)+
+      '</td><td class="mz"><button aria-label="展开 '+f.mz+' 计算过程" aria-expanded="false">'+f.mz+icon('down')+'</button>'+peak+
+      '</td></tr><tr class="calc" hidden><td colspan="5">'+detail+'　'+(f.radical?'奇电子':'偶电子')+obs+'</td></tr>';
+  }).join('');
+  panel.innerHTML='<div class="tableWrap"><table aria-label="EAD 碎片">'+head+'<tbody>'+body+'</tbody></table></div>';
+  all('.dataRow',panel).forEach(tr=>{
+    const toggle=tr.querySelector('button');
+    tr.onclick=()=>{
+      const detail=tr.nextElementSibling;
+      detail.hidden=!detail.hidden;toggle.setAttribute('aria-expanded',String(!detail.hidden));
+      picked=detail.hidden?null:tr.dataset.mz;markPicked();
+    };
+    tr.onmouseenter=()=>markPeak(tr.dataset.mz);tr.onmouseleave=()=>markPeak(picked);
+  });
+}
+function redrawEad() {picked=null;updateEad();renderTable();drawGraph()}
+for(const id of ['eadAdduct','eadSn','eadLayer','eadHyp','eadTolerance','eadUnit','eadEnergy','eadMin'])
+  $(id).onchange=redrawEad;
+$('eadMatch').onclick=()=>{
+  try{
+    eadPeaks=eadEngine.parseSpectrum($('eadSpectrum').value);redrawEad();
+  }catch(err){eadPeaks=null;redrawEad();$('eadImportStatus').textContent=err.message}
+};
+$('eadClear').onclick=()=>{
+  $('eadSpectrum').value='';$('eadFile').value='';eadPeaks=null;
+  $('eadImportStatus').textContent='';redrawEad();
+};
+$('eadFile').onchange=async event=>{
+  const file=event.target.files[0];
+  if(!file)return;
+  try{
+    const value=await file.text();
+    if(event.target.files[0]!==file)return;
+    $('eadSpectrum').value=value;$('eadMatch').click();
+  }catch(err){$('eadImportStatus').textContent=err.message}
+};
+
+setFamily(false,true);
+})();
+</script>
+</body>
+</html>

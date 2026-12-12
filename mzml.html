@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="lipidms-token" content="{{TOKEN}}"><title>mzML 分析 · LipidMS</title>
+<style>
+:root{font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#17313c;background:#f3f6f8;--teal:#08796e;--line:#dae5e9;--muted:#526a75}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}header{background:white;border-bottom:1px solid var(--line)}.wrap{width:min(1280px,calc(100% - 48px));margin:auto}header .wrap{display:flex;align-items:center;gap:22px;min-height:66px}header a{text-decoration:none;color:var(--teal);font-weight:700}header a:last-child{margin-left:auto}.brand{font-size:23px;letter-spacing:-.7px;color:#163943}.brand span{color:var(--teal)}main.wrap{display:grid;grid-template-columns:minmax(278px,340px) minmax(0,1fr);gap:22px;margin:24px auto}.card{background:white;border:1px solid var(--line);border-radius:13px;padding:20px;min-width:0}.controls{align-self:start}.stack{display:grid;gap:16px}h1,h2,h3,p{margin:0}h1{font-size:18px}h2{font-size:17px}h3{font-size:14px}label{display:grid;gap:5px;color:#395663;font-weight:600;font-size:13px}small,.hint{color:var(--muted);font-size:12px;line-height:1.55}input,select,textarea,button{font:inherit}input,select,textarea{width:100%;border:1px solid #c9dbe0;border-radius:7px;background:white;padding:9px;color:#15323d}textarea{resize:vertical;font-family:Consolas,monospace;font-size:13px;min-height:86px}input[type=file]{font-size:12px}input[type=checkbox]{width:auto}button{background:#e8f5f1;color:#08796e;border:1px solid #b5ddd3;border-radius:7px;padding:8px 12px;font-weight:600;cursor:pointer}button.primary{background:#08796e;color:white;border-color:#08796e}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:2px solid #07887c;outline-offset:2px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.action{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.action h2,.action h3{margin-right:auto}.hero{background:#113842;color:white;border-radius:13px;padding:19px 21px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.hero small{color:#b7d4db}.status{min-height:22px;color:var(--muted);font-size:13px;line-height:1.5}.status.bad{color:#9d2929}.alerts{border-left:3px solid #d5a74d;background:#fffbef;padding:9px 12px;color:#755723;font-size:13px}.summary{display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:8px;margin-top:12px}.summary div{display:grid;gap:4px}.summary strong{font-size:20px}.summary small{color:var(--muted)}.tablewrap{overflow:auto;margin-top:12px;border:1px solid #edf1f2;border-radius:8px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}th,td{padding:9px 11px;border-bottom:1px solid #edf1f2}th{background:#f5f8fa;color:#46616c;font-size:12px}td.mono,.mono{font-family:Consolas,monospace}.targetBtn{padding:3px 5px;border:0;background:transparent;font-size:13px;text-align:left}tr.active{background:#ecf7f4}.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:9px}.chart{width:100%;min-height:150px}.chart svg{width:100%;height:auto;max-height:235px;display:block;margin:5px 0}.chart text{font:12px Consolas,monospace;fill:#546d79}.tag{border-radius:6px;background:#e9f5f2;padding:3px 6px;color:#176d62}.warn{color:#8d5f18}.blank{padding:25px 20px}.blank p{margin-top:7px;color:var(--muted);font-size:14px}details summary{cursor:pointer;font-weight:600;color:var(--teal);font-size:13px}.pre{max-height:260px;overflow:auto;white-space:pre-wrap;font-size:12px}.result-controls{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center}.result-controls label{display:flex;align-items:center}.result-controls select{width:auto}
+@media(max-width:790px){main.wrap{display:block}.controls{margin-bottom:16px}.wrap{width:calc(100% - 26px)}.card{padding:15px}.hero{padding:15px 17px}}@media(max-width:390px){header .wrap{gap:12px}header a:last-child{font-size:12px}.two{gap:8px}.hero{gap:9px}.summary strong{font-size:17px}}
+</style></head>
+<body>
+<header><div class="wrap"><a href="/" class="brand">Lipid<span>MS</span></a><strong>mzML 分析</strong><a href="/">返回质谱计算器</a></div></header>
+<main class="wrap">
+<form id="settings" class="card controls stack">
+<h1>分析设置</h1>
+<label>数据文件<input id="file" type="file" accept=".mzml,.gz,.parquet" required><small>.mzML、.mzML.gz 或 LipidMS Parquet 缓存</small></label>
+<label>样本编号<input id="sample" placeholder="默认使用文件名"></label>
+<label>靶向目标<textarea id="targets" required placeholder="PC 16:0/18:2(9Z,12Z) @ H,Na&#10;LPC 16:0 @ H&#10;+760.5851"></textarea>
+<small>每行一个目标。用 / 指定位次，_ 表示顺序未知。@ 后可限定加合物，或直接填带极性的 m/z。</small></label>
+<div class="two"><label>MS1 容差 · ppm<input id="ms1" type="number" min="0.001" max="500" step="any" placeholder="仪器预设"></label>
+<label>MS2 容差 · ppm<input id="ms2" type="number" min="0.001" max="500" step="any" placeholder="仪器预设"></label></div>
+<div class="two"><label>最低 XIC 峰高<input id="minimum" type="number" min="0" step="any" value="0"></label>
+<label>DIA 窗宽 · Da<input id="dia" type="number" min="0.01" step="any" value="3"></label></div>
+<label>搜索入口<select id="search"><option value="targeted">正向靶向 XIC</option><option value="reverse">逆向从 MS2 回查 XIC</option></select></label>
+<label>activation 缺失时<select id="fallback"><option value="">保留为未知</option><option>EAD</option><option>HCD</option><option>CID</option></select></label>
+<label style="display:flex"><input id="catalog" type="checkbox">在 JSON 中包含扫描目录与关联</label>
+<div class="action"><button id="run" class="primary">分析文件</button><button id="cancel" type="button" hidden>关闭等待</button></div>
+<p id="status" class="status" role="status"></p>
+</form>
+<section class="stack">
+<div class="hero"><div><h2 id="title">LC–MS 数据提取与定性</h2><small id="subtitle">按保留时间、加合物和碎裂方式汇总证据</small></div>
+<div id="exports" class="action" hidden><button id="csv">特征 CSV</button><button id="json">完整 JSON</button></div></div>
+<div id="blank" class="card blank"><h2>选择数据文件</h2><p>输入目标后，可查看 XIC、候选色谱峰和对应的 MS2 共识谱。</p></div>
+<div id="results" class="stack" hidden>
+<div id="warnings" class="alerts" hidden></div>
+<div class="card"><h2>分子簇与色谱特征</h2><div class="summary" id="summary"></div>
+<div class="tablewrap"><table><thead><tr><th>脂质候选 / 母离子</th><th>RT · min</th><th>证据级别</th><th>峰面积</th><th>MS2</th></tr></thead><tbody id="features"></tbody></table></div>
+<div id="isotope"></div><p class="note">同一加合簇选一条代表峰定量。疑似源内裂解记录会在表中标记。</p></div>
+<div class="card"><div class="action"><h2 id="xicHeading">提取离子色谱</h2><select id="xicPicker" style="width:min(100%,310px)" aria-label="选择离子流"></select></div><div class="chart" id="xic"></div></div>
+<div class="card"><div class="action"><h2>MS2 共识谱</h2><div class="result-controls"><label>强度轴<select id="scale"><option value="linear">线性</option><option value="log">对数</option></select></label><label>碎裂方式<select id="mode"></select></label><label>谱图<select id="view"><option value="consensus">净化后共识</option><option value="unfiltered_consensus">原始共识</option><option value="apex">峰顶单谱</option></select></label></div></div>
+<p id="msNote" class="note"></p><div id="spectrum" class="chart"></div><div id="evidence"></div><div id="geometry"></div>
+<details><summary>扫描纯度、隔离窗与能量</summary><div id="scanDetails"></div></details></div>
+</div>
+</section></main>
+<script src="/mzml-ui.js" defer></script></body></html>

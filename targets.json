@@ -1,0 +1,33 @@
+[
+  {
+    "head": "PC",
+    "chains": [
+      "16:0",
+      "18:2(9Z,12Z)"
+    ],
+    "ordered": true,
+    "adducts": [
+      "H",
+      "Na"
+    ]
+  },
+  {
+    "head": "LPC",
+    "chains": [
+      "16:0"
+    ],
+    "adducts": [
+      "H"
+    ]
+  },
+  {
+    "head": "PE",
+    "chains": [
+      "16:0",
+      "18:1"
+    ],
+    "adducts": [
+      "H"
+    ]
+  }
+]
