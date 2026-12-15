@@ -1,0 +1,3 @@
+-r requirements.txt
+# Only needed for MS-Numpress-compressed arrays.
+pynumpress==0.1.5

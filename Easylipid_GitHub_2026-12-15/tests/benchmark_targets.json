@@ -1,0 +1,42 @@
+[
+  {
+    "head": "PC",
+    "chains": [
+      "16:0",
+      "18:2(9Z,12Z)"
+    ],
+    "adducts": [
+      "H",
+      "HCOO"
+    ]
+  },
+  {
+    "head": "LPC",
+    "chains": [
+      "16:0"
+    ],
+    "adducts": [
+      "H"
+    ]
+  },
+  {
+    "head": "SM",
+    "chains": [
+      "d18:1",
+      "16:0"
+    ],
+    "adducts": [
+      "H"
+    ]
+  },
+  {
+    "head": "PC",
+    "chains": [
+      "O-16:0",
+      "18:1(9Z)"
+    ],
+    "adducts": [
+      "H"
+    ]
+  }
+]

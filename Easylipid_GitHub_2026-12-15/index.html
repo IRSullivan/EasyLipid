@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,"><title>Easylipid · 甘油磷脂与鞘脂质谱计算器</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#087e74"/><path d="M7 28h26M10 24v-5m5 5V12m5 12v-8m5 8V8m5 16v-4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/></svg>Easy<span>lipid</span></div>
+<h1>甘油磷脂与鞘脂质谱计算器</h1>
+<div class="actions"><a id="mzmlLink" class="button ghost" href="/mzml">mzML 鉴定与异构体解混</a><a id="mzmlHelp" class="button ghost" href="#toast" data-offline-only hidden>离线查看 JSON</a><button id="guide" class="button ghost" aria-label="计算说明"><i data-i="book"></i><span>计算说明</span></button>
+<div class="popover"><button class="button primary" id="export" aria-expanded="false" aria-controls="exportMenu"><i data-i="download"></i>导出结果<i data-i="down"></i></button>
+<div id="exportMenu" class="menu" hidden><button id="eadCSV" hidden>EAD 碎片 · CSV</button><button id="eadJSON" hidden>EAD 数据 · JSON</button><button id="pathCSV">当前母离子 · CSV</button><button id="csv">全部结果 · CSV</button><button id="json">结构化数据 · JSON</button></div></div>
+</div></div></header>
+<main class="wrap">
+<aside>
+<section class="panel configuration">
+<div class="line"><h2><i data-i="sliders"></i>分子设置</h2><button id="reset" class="subtle"><i data-i="reset"></i>重置</button></div>
+<div id="family" class="segment" role="group" aria-label="脂质大类"><button id="familyGP" aria-pressed="true">甘油磷脂</button><button id="familySP" aria-pressed="false">鞘脂</button></div>
+<div id="gpSetting" class="setting"><h3>脂质类型</h3>
+<div class="segment" role="group" aria-label="脂质类型"><button id="gp" aria-pressed="true">双酰基 GP</button><button id="lyso" aria-pressed="false">单酰基 Lyso</button></div></div>
+<div class="setting"><div class="line"><h3 id="headTitle">头基类型</h3><span id="fullName"></span></div>
+<div id="heads" role="group" aria-label="选择脂质类别"></div></div>
+<div class="setting" id="bondSetting"><div class="line"><h3>sn-1 键型</h3><span id="bondName">酯键</span></div>
+<div class="segment" id="bondGroup" role="group" aria-label="sn-1 键型"><button data-bond="acyl">酯键</button><button data-bond="ether">O- 烷基醚</button><button data-bond="vinyl-ether">P- 烯基醚</button></div>
+<p id="bondHelp" hidden></p></div>
+<div class="setting chainSet">
+<div class="line"><h3 id="chainTitle">脂肪酰基链</h3><span id="chainFormat">碳数 : 双键数</span></div>
+<div class="chainRow">
+<div class="chainInputs">
+<div class="control"><label for="first" id="aLabel">链 A</label><input id="first" value="16:0" aria-describedby="errA" spellcheck="false" autocomplete="off" placeholder="如 16:0"><button class="pick" aria-label="选择第一条常用链" aria-expanded="false" aria-controls="optionsA" data-for="first"><i data-i="down"></i></button>
+<div class="options menu" id="optionsA" hidden></div></div><p class="error" id="errA" role="alert" hidden></p>
+<div class="control"><label for="second" id="bLabel">链 B</label><input id="second" value="18:1" aria-describedby="errB" spellcheck="false" autocomplete="off" placeholder="如 18:1"><button class="pick" aria-label="选择第二条常用链" aria-expanded="false" aria-controls="optionsB" data-for="second"><i data-i="down"></i></button>
+<div class="options menu" id="optionsB" hidden></div></div><p class="error" id="errB" role="alert" hidden></p>
+</div>
+<button id="swap" title="交换两条酰基链" aria-label="交换两条酰基链"><i data-i="swap"></i></button>
+</div>
+<p id="spHelp" hidden>LCB 前缀 m、d、t 分别代表 1、2、3 个羟基。<span id="hydroxyHelp">α-羟基酰基可填 h16:0 或 16:0(2OH)。</span></p>
+<label class="check"><input type="checkbox" id="ordered">按 sn-1 / sn-2 位次输入</label>
+</div>
+</section>
+<section class="panel examples"><h2><i data-i="flask"></i>示例分子</h2>
+<div id="examples"></div></section>
+</aside>
+<div id="empty" class="panel" hidden><i data-i="flask"></i><h2>请检查链的输入</h2><p>输入有效的碳数和双键数后，计算结果会自动更新。</p></div>
+<div id="results">
+<section class="overview">
+<div class="summary" aria-live="polite">
+<div class="identity"><div class="eyebrow" id="classLabel"></div><h2 id="lipid"></h2></div>
+<div><div class="eyebrow">中性分子式</div><div class="value" id="formula"></div></div>
+<div><div class="eyebrow">单同位素质量</div><div class="value"><span id="mass"></span> <small>Da</small></div></div>
+</div>
+<div class="graphTop"><h3 id="graphTitle">ESI− 理论峰位</h3><div id="legend"></div></div>
+<div id="graph" role="group" aria-label="负离子模式理论峰位图，横轴为质荷比，线高不代表丰度"></div>
+<div class="graphTip" id="graphTip" hidden></div>
+</section>
+<section class="panel dataPanel">
+<div class="bar">
+<div class="tabs" role="tablist" aria-label="质谱结果">
+<button id="eadTab" role="tab" aria-controls="tablePanel" data-tab="ead" aria-selected="false">EAD</button>
+<button id="productTab" role="tab" aria-controls="tablePanel" data-tab="product" aria-selected="false">MS² 碎片 <span></span></button>
+<button id="lcbTab" role="tab" aria-controls="tablePanel" data-tab="lcb" aria-selected="false" hidden>长链碱基 <span></span></button>
+<button id="acylTab" role="tab" aria-controls="tablePanel" data-tab="acyl" aria-selected="true">酰基碎片 <span></span></button>
+<button id="msTab" role="tab" aria-controls="tablePanel" data-tab="ms" aria-selected="false">母离子 <span></span></button>
+<button id="headTab" role="tab" aria-controls="tablePanel" data-tab="head" aria-selected="false">头基碎片 <span></span></button>
+</div>
+<button id="copy" class="subtle" aria-label="复制当前表格" title="复制当前表格"><i data-i="copy"></i><span>复制表格</span></button>
+</div>
+<section id="eadControls" class="ead-controls" aria-label="EAD 设置" hidden>
+  <div class="ead-fields">
+    <label>母离子<select id="eadAdduct"><option value="H">[M+H]+</option><option value="Na">[M+Na]+</option></select></label>
+    <label id="eadSnWrap" hidden>单链占据位点<select id="eadSn"><option value="">未知 · 两种假设</option><option value="1">sn-1</option><option value="2">sn-2</option></select></label>
+    <label>碎片范围<select id="eadLayer"><option value="">全部</option><option value="diagnostic">头基与骨架</option><option value="ladder">碳链阶梯</option><option value="triplet">烯丙位三联峰</option></select></label>
+    <label id="eadHypWrap" hidden>区域异构体<select id="eadHyp"></select></label>
+  </div>
+  <p class="ead-input-tip">EIEIO 理论裂解范围 10–20 eV。双键可直接写在链上，例如 <code>18:2(9Z,12Z)</code>、<code>18:1(n-9E)</code> 或 <code>d18:1(4E)</code>。</p>
+  <p id="eadNotice" role="status"></p>
+</section>
+<div id="precursorControl" hidden><label for="precursor">选择母离子</label><select id="precursor"></select><span id="routeHint"></span></div>
+<div id="tablePanel" role="tabpanel" aria-labelledby="acylTab"></div>
+</section>
+<p class="foot"><i data-i="info"></i>均为单电荷理论值，峰线高度不表示丰度。选择表格行可查看计算过程。</p>
+</div>
+</main>
+<div id="overlay" hidden>
+<section class="panel modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+<div class="line"><h2 id="guideTitle">计算说明</h2><button id="close" aria-label="关闭"><i data-i="close"></i></button></div>
+<div class="instructions">
+<h3>EAD · EIEIO</h3><p>选择 H 或 Na 加合物，按头基、区域异构体、LCB、碳链阶梯和烯丙位三联峰查看理论离子。奇电子由原子组成与电荷计算。HexCer 和 LacCer 的碱基裂解保留完整糖基。</p>
+<h3>按母离子查看 MS²</h3><p>在“MS² 碎片”页选择加合物。图表只显示该母离子对应的理论候选。其他页签提供跨母离子的汇总。中性丢失按当前步骤计量，展开表格行可查看实际起点。未配置的通道不显示推测峰。</p>
+<p>H⁺ 和 NH₄⁺ 分支列出酰基或酰胺正离子。Li⁺、Na⁺、K⁺ 分支按不同金属计算头基峰，协同丢失按头基的中性金属盐加脂肪酸或烯酮建模。O- 的 R₁⁺ 按烷基正离子计，P- 的脂肪醇按烯基醚链净增量加 H₂O 计。PA 没有额外的头基醇，只扣除链醇。组合峰是元素守恒下的理论候选，需结合标准品验证。</p>
+<p>PC、LPC 和 SM 可直接选择 [M−CH₃]⁻，此时不再脱甲基。选择甲酸根、乙酸根或氯离子加合物时，分别先丢失甲酸甲酯、乙酸甲酯或氯甲烷。胆碱断裂和脂肪酸组合丢失以表中标明的起点计算。</p>
+<h3>鞘脂</h3><p>SPH 使用游离长链碱基（LCB）。Cer 在 LCB 的氨基上接入一条脂肪酸并脱水。SM 在 Cer 上再加 C₅H₁₂NO₃P。输入 d18:1、t18:0 或 m18:1 等碱基，N-酰基可写成 16:0、h16:0 或 16:0(2OH)。α-羟基酰基额外计入一个氧。</p>
+<p>SPH 和 Cer 的母离子页还列出源内脱水峰。LCB 脱水次数受羟基数限制。N-酰基页按附件的 S、T、U 编号列出理论组成，Cer 从 [M−H]⁻ 丢失烯酮或酰胺，SM 从 [M−CH₃]⁻ 计算。鞘脂图显示当前页签的离子，选择峰位可定位重合记录。</p>
+<h3>甘油磷脂</h3><p>支持 PA、PC、PE、PG、PI、PS 的普通酯键型分子及相应溶血形式。输入 C:D，例如 18:1。碳数至少为 2，双键数从 0 到 ⌊C/2⌋ − 1。首链支持 O- 烷基醚和 P- 烯基醚，可直接输入 O-16:0 或 P-18:0。P- 后的双键数不包含乙烯基醚固有的双键。醚链不生成羧酸根、酰基正离子、脂肪酸或烯酮丢失。暂不支持氧化修饰。</p>
+<p>双链默认用下划线连接，表示位次未知。已知 sn 位次时，勾选后用斜线连接。相同组成的链各保留一份记录。图中相同 m/z 只标一个位置，选中后可查看各项归属。</p>
+<h3>精确质量</h3><p>甘油磷脂以甘油磷酸骨架 C₃H₉O₆P 加上头基净增量，酯链按脂肪酸减水计入。O- 链比相同 C:D 的酯链多 H₂、少 O，P- 链比酯链少 O。单电荷正离子减一个电子，负离子加一个电子，中性丢失不计电子。所有运算以 10⁻⁸ Da 为单位，最后四舍五入到小数点后四位。</p>
+<div id="atoms"></div>
+<h3>负离子模式的有效母离子</h3><p>PA、PE、PG 和 PI 直接从 [M−H]⁻ 丢失脂肪酸或烯酮。PC 以去甲基化离子 [M−CH₃]⁻ 为酰基丢失起点。PS 主路径先失去 C₃H₅NO₂，同时列出直接路径。溶血形式沿用各自头基的路径。</p>
+<p>羧酸根由游离脂肪酸去质子得到。碳数至少为 20 且双键数至少为 4 时，再列出羧酸根失去 CO₂ 的理论碎片。中性丢失用 Da 表示，产物栏显示剩余离子的 m/z。实际峰强受碰撞条件和仪器影响。</p>
+<h3>头基离子校核</h3><p>PC 和 SM 的去甲基化磷酸胆碱为 C₄H₁₁NO₄P⁻（168.0431）。PI 的甘油磷酸肌醇阴离子及其脱一至三分子水的产物依次为 333.0592、315.0487、297.0381、279.0275。所有数值均按元素组成计算。</p>
+<h3>色谱结果</h3><p class="guide-rt">mzML 分析默认每个脂质与加合离子显示一个主保留时间。次级峰可在结果详情中展开，完整 JSON 保留全部候选。</p>
+<h3>导出和复制</h3><p>“复制表格”仅复制当前页签。CSV 汇总全部路径和表格，JSON 还包含原始精度值及每条酰基的分组数据。所有计算和导出均在本地完成。</p>
+</div></section></div>
+<div id="toast" role="status" hidden></div>
+<script id="rules" type="application/json" data-src="rules.json"></script>
+<script src="engine.js"></script>
+<script src="ead.js"></script>
+<script id="offlineMzml" type="application/json"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="lipidms-token" content="{{TOKEN}}"><link rel="icon" href="data:,"><title>mzML 分析 · Easylipid</title>
+<style>
+:root{font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#17313c;background:#f3f6f8;--teal:#08796e;--line:#dae5e9;--muted:#526a75}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}header{background:white;border-bottom:1px solid var(--line)}.wrap{width:min(1280px,calc(100% - 48px));margin:auto}header .wrap{display:flex;align-items:center;gap:22px;min-height:66px}header a{text-decoration:none;color:var(--teal);font-weight:700}header a:last-child{margin-left:auto}.brand{font-size:23px;letter-spacing:-.7px;color:#163943}.brand span{color:var(--teal)}main.wrap{display:grid;grid-template-columns:minmax(278px,340px) minmax(0,1fr);gap:22px;margin:24px auto}.card{background:white;border:1px solid var(--line);border-radius:13px;padding:20px;min-width:0}.controls{align-self:start}.stack{display:grid;gap:16px}h1,h2,h3,p{margin:0}h1{font-size:18px}h2{font-size:17px}h3{font-size:14px}label{display:grid;gap:5px;color:#395663;font-weight:600;font-size:13px}small,.hint{color:var(--muted);font-size:12px;line-height:1.55}input,select,textarea,button{font:inherit}input,select,textarea{width:100%;border:1px solid #c9dbe0;border-radius:7px;background:white;padding:9px;color:#15323d}textarea{resize:vertical;font-family:Consolas,monospace;font-size:13px;min-height:86px}input[type=file]{font-size:12px}input[type=checkbox]{width:auto}button,.pathway-site,#pathwayToggle{background:#e8f5f1;color:#08796e;border:1px solid #b5ddd3;border-radius:7px;padding:8px 12px;font-weight:600;cursor:pointer}button.primary{background:#08796e;color:white;border-color:#08796e}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:2px solid #07887c;outline-offset:2px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.action{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.action h2,.action h3{margin-right:auto}.hero{position:relative;background:#113842;color:white;border-radius:13px;padding:19px 21px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.hero small{color:#b7d4db}.status{min-height:22px;color:var(--muted);font-size:13px;line-height:1.5}.status.bad{color:#9d2929}.alerts{border-left:3px solid #d5a74d;background:#fffbef;padding:9px 12px;color:#755723;font-size:13px}.summary{display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:8px;margin-top:12px}.summary div{display:grid;gap:4px}.summary strong{font-size:20px}.summary small{color:var(--muted)}.tablewrap{overflow:auto;margin-top:12px;border:1px solid #edf1f2;border-radius:8px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}th,td{padding:9px 11px;border-bottom:1px solid #edf1f2}th{background:#f5f8fa;color:#46616c;font-size:12px}td.mono,.mono{font-family:Consolas,monospace}.targetBtn{padding:3px 5px;border:0;background:transparent;font-size:13px;text-align:left}tr.active{background:#ecf7f4}.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:9px}.chart{width:100%;min-height:150px}.chart svg{width:100%;height:auto;max-height:235px;display:block;margin:5px 0}.chart text{font:12px Consolas,monospace;fill:#546d79}.tag{border-radius:6px;background:#e9f5f2;padding:3px 6px;color:#176d62}.warn{color:#8d5f18;margin-inline-start:5px}.note .tag{display:inline-block;margin-inline-end:6px}.blank{padding:25px 20px}.blank p{margin-top:7px;color:var(--muted);font-size:14px}details summary{cursor:pointer;font-weight:600;color:var(--teal);font-size:13px}.pre{max-height:260px;overflow:auto;white-space:pre-wrap;font-size:12px}.result-controls{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center}.result-controls label{display:flex;align-items:center}.result-controls select{width:auto}
+@media(max-width:790px){main.wrap{display:block}.controls{margin-bottom:16px}.wrap{width:calc(100% - 26px)}.card{padding:15px}.hero{padding:15px 17px}}@media(max-width:390px){header .wrap{gap:12px}header a:last-child{font-size:12px}.two{gap:8px}.hero{gap:9px}.summary strong{font-size:17px}}
+.tag[data-status="ecn_manifold_outlier"],.tag[data-status="collapsed_secondary_rt"]{background:#edf1f4;color:#526471}
+#secondaryPeaks:not([hidden]){margin-top:10px}
+.tag[data-status="insufficient_anchors"]{background:#fff6e3;color:#755723}
+#rtControls{margin-top:12px}
+#pathwayToggle{list-style:none}
+#pathwayToggle::-webkit-details-marker{display:none}
+#pathwayToggle::after{content:" ▾"}
+#pathwayDetails[open]>#pathwayToggle::after{content:" ▴"}
+#pathwayPanel{position:absolute;inset:calc(100% + 8px) 0 auto;z-index:2;max-height:72vh;overflow:auto;color:#17313c;box-shadow:0 8px 24px #11384221}
+.pathway-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.pathway-tool{display:grid;align-content:start;gap:8px;padding:13px;border:1px solid var(--line);border-radius:8px;min-width:0}
+.pathway-tool p,.pathway-tool h3{overflow-wrap:anywhere}.pathway-tool .tag{justify-self:start;font-size:12px}
+.pathway-site{display:inline-block;text-decoration:none}.pathway-tool .action{font-size:12px}
+#pathwayPanel .status:empty{display:none}#pathwayPanel .note{margin-top:0}#pathwayManualCopy{display:block}
+</style></head>
+<body>
+<header><div class="wrap"><a href="/" class="brand">Easy<span>lipid</span></a><strong>mzML 分析</strong><a href="/">返回质谱计算器</a></div></header>
+<main class="wrap">
+<form id="settings" class="card controls stack">
+<h1>分析设置</h1>
+<label>数据文件<input id="file" type="file" accept=".mzml,.gz,.parquet" required><small>.mzML、.mzML.gz 或 Easylipid Parquet 缓存</small></label>
+<label>样本编号<input id="sample" placeholder="默认使用文件名"></label>
+<label>靶向目标<textarea id="targets" required placeholder="PC 16:0/18:2(9Z,12Z) @ H,Na&#10;LPC 16:0 @ H&#10;+760.5851"></textarea>
+<small>每行一个目标。用 / 指定位次，_ 表示顺序未知。@ 后可限定加合物，或直接填带极性的 m/z。</small></label>
+<div class="two"><label>MS1 容差 · ppm<input id="ms1" type="number" min="0.001" max="500" step="any" placeholder="仪器预设"></label>
+<label>MS2 容差 · ppm<input id="ms2" type="number" min="0.001" max="500" step="any" placeholder="仪器预设"></label></div>
+<div class="two"><label>最低 XIC 峰高<input id="minimum" type="number" min="0" step="any" value="0"></label>
+<label>DDA 提峰模式<select id="peakPickingMode"><option value="ms2_triggered">仅 MS2 触发峰</option><option value="ms1_all">全量 MS1 峰</option></select></label></div>
+<label>离子模式<select id="polarity"><option value="">正负离子</option><option value="1">ESI+ 正离子</option><option value="-1">ESI− 负离子</option></select></label>
+<small>RT 单位缺失时，仅在相邻 MS1 时间能唯一确认时自动补全。</small>
+<label>activation 缺失时<select id="fallback"><option value="">保留为未知</option><option>EAD</option><option>HCD</option><option>CID</option></select></label>
+<label style="display:flex"><input id="catalog" type="checkbox">在 JSON 中包含扫描目录与关联</label>
+<details><summary>FCG 脂质定性与异构体分配</summary>
+<div class="stack" style="margin-top:10px">
+<label style="display:flex"><input id="identify" type="checkbox" checked>启用 FCG 定性</label>
+<label>母离子候选容差 · ppm<input id="fcgPpm" type="number" min="0.001" max="500" step="any" placeholder="默认不超过 10"></label>
+<label>异构体解混模式<select id="deconvolutionMode">
+<option value="full_scan_traceable">扫描溯源与响应校准</option>
+<option value="top1_only">仅最高分候选（对照）</option>
+<option value="equal_response">等碎片响应（对照）</option>
+<option value="calibrated_no_provenance">校准响应，无扫描溯源（对照）</option>
+</select></label>
+<label>实测碎片响应与几何标定 JSON <input id="fcgFile" type="file" accept=".json,application/json"></label>
+<label style="display:flex"><input id="fcgEqual" type="checkbox">允许按等响应假设估计绝对浓度</label>
+</div></details>
+<details><summary>RPLC 内标定量设置</summary>
+<div class="stack" style="margin-top:10px">
+<label>内标来源<select id="quantSource"><option value="">关闭定量</option><option value="preset">多链长混标模板</option><option value="custom">自定义 CSV / JSON</option></select></label>
+<div id="quantPanel" class="stack" hidden>
+<label>上传内标清单<input id="quantFile" type="file" accept=".csv,.json,text/csv,application/json"></label>
+<label>内标清单<textarea id="quantStandards" rows="7" spellcheck="false"></textarea></label>
+<small>请填写加样后的已知摩尔浓度。模板覆盖 PC、PE、SM、Cer，浓度留空供填写，可删去样本未加的内标。</small>
+<label style="display:flex"><input id="quantTypeI" type="checkbox" checked>Type-I 单同位素丰度校正</label>
+<label style="display:flex"><input id="quantTypeII" type="checkbox" checked>Type-II 近同重峰扣减</label>
+<label style="display:flex"><input id="quantSum" type="checkbox">合并同极性共流出加合物</label>
+</div></div></details>
+<div class="action"><button id="run" class="primary">分析文件</button><button id="cancel" type="button" hidden>关闭等待</button></div>
+<p id="status" class="status" role="status"></p>
+</form>
+<section id="offlineReview" class="card controls stack" hidden>
+<h1>离线查看分析结果</h1>
+<label>仅导入已分析的完整 JSON<input id="reviewFile" type="file" accept=".json,application/json"></label>
+<div class="action"><a id="rawUpload" class="pathway-site" href="http://127.0.0.1:8765/mzml" target="_blank" rel="noopener">打开 mzML 上传与分析</a></div>
+<p class="hint">上传原始 mzML 前，请先双击 Start-Easylipid.cmd。分析完成后可导出完整 JSON，供这里查看。</p>
+<p id="reviewStatus" class="status" role="status"></p>
+</section>
+<section class="stack">
+<div class="hero"><div><h2 id="title">LC–MS 数据提取与定量</h2><small id="subtitle">按输入目标提取 XIC、MS2 和峰面积</small></div>
+<div class="action"><div id="exports" class="action" hidden><button id="csv">特征 CSV</button><button id="json">完整 JSON</button><button id="quantAuditCsv" hidden>定量审计 CSV</button></div>
+<details id="pathwayDetails"><summary id="pathwayToggle" aria-controls="pathwayPanel">下游通路分析</summary>
+<section id="pathwayPanel" class="card stack" aria-labelledby="pathwayTitle">
+<h2 id="pathwayTitle">下游通路分析</h2>
+<div class="stack" aria-live="polite"><p id="pathwayPeakStatus" class="note">已提取特征峰：0 个</p><p id="pathwayLipidStatus" class="note">脂质鉴定结果：未接入（已预留对接插槽，接入鉴定模块后自动解锁名称列表导出）</p></div>
+<div class="action"><button type="button" id="pathwayCopyMz" disabled>复制 m/z 列表</button><button type="button" id="pathwayLipidCsv" disabled>导出脂质峰面积 CSV</button> <button id="pathwayRtCsv" type="button" disabled>导出通路条目的 RT</button><button type="button" id="pathwayConcentrationCsv" disabled title="需要已鉴定脂质的浓度与明确的单位">导出脂质浓度 CSV（µM）</button></div>
+<p id="pathwayActionStatus" class="status" role="status"></p>
+<label id="pathwayCopyFallback" hidden>待复制内容<textarea id="pathwayManualCopy" readonly rows="4"></textarea></label>
+<div id="pathwayTools" class="pathway-grid">
+<article class="pathway-tool" data-pathway-tool="biopan">
+<h3>BioPAN (LIPID MAPS)</h3><span class="tag">通路反应 Z-score / 调控基因预测</span>
+<p class="hint">用脂质定量数据比较哺乳动物脂质合成和重塑通路，预测相关酶和基因。集成 LipidLynxX 命名转换。</p>
+<p class="hint">已鉴定脂质定量矩阵 CSV（行是脂质、列是样本），在平台内设置样本分组。</p>
+<div class="action">
+<a class="pathway-site" href="https://lipidmaps.org/biopan" target="_blank" rel="noopener noreferrer">访问网站</a>
+<button type="button" data-pathway-export disabled>导出当前特征表 CSV</button>
+<span title="暂未接入脂质鉴定模块，接入后将自动生成有效脂质列表" tabindex="0" aria-label="暂未接入脂质鉴定模块，接入后将自动生成有效脂质列表"><button type="button" data-pathway-copy disabled>复制已鉴定脂质列表</button></span>
+</div></article>
+<article class="pathway-tool" data-pathway-tool="lion">
+<h3>LION/web (Lipid Ontology)</h3><span class="tag">脂质物理化学与功能本体富集</span>
+<p class="hint">分析膜流动性、曲率、脂肪酸链长和不饱和度等脂质特征，支持 LION-PCA 热图。</p>
+<p class="hint">已鉴定脂质名称列表（TXT / 剪贴板）或定量数据。</p>
+<div class="action">
+<a class="pathway-site" href="https://www.lipidontology.com" target="_blank" rel="noopener noreferrer">访问网站</a>
+<button type="button" data-pathway-export disabled>导出当前特征表 CSV</button>
+<span title="暂未接入脂质鉴定模块，接入后将自动生成有效脂质列表" tabindex="0" aria-label="暂未接入脂质鉴定模块，接入后将自动生成有效脂质列表"><button type="button" data-pathway-copy disabled>复制已鉴定脂质列表</button></span>
+</div></article>
+<article class="pathway-tool" data-pathway-tool="lipidone">
+<h3>LipidOne 2.6</h3><span class="tag">多层级网络 / 42 项功能脂质指数</span>
+<p class="hint">从脂质亚类、分子物种和酰基积木分析功能指数（FLA），并探索预测的蛋白网络。</p>
+<p class="hint">已鉴定脂质定量矩阵 CSV，按平台模板补充样本分组。</p>
+<div class="action">
+<a class="pathway-site" href="https://lipidone.eu" target="_blank" rel="noopener noreferrer">访问网站</a>
+<button type="button" data-pathway-export disabled>导出当前特征表 CSV</button>
+<span title="暂未接入脂质鉴定模块，接入后将自动生成有效脂质列表" tabindex="0" aria-label="暂未接入脂质鉴定模块，接入后将自动生成有效脂质列表"><button type="button" data-pathway-copy disabled>复制已鉴定脂质列表</button></span>
+</div></article>
+<article class="pathway-tool" data-pathway-tool="lipidsig">
+<h3>LipidSig 2.0</h3><span class="tag">差异表达 / 特征富集 / 机器学习</span>
+<p class="hint">提供脂质差异分析、链长和双键特征富集、共表达网络及候选标志物筛选。</p>
+<p class="hint">已鉴定脂质表达矩阵 CSV 和样本分组表。</p>
+<div class="action">
+<a class="pathway-site" href="https://lipidsig.bioinfomics.org" target="_blank" rel="noopener noreferrer">访问网站</a>
+<button type="button" data-pathway-export disabled>导出当前特征表 CSV</button>
+<span title="暂未接入脂质鉴定模块，接入后将自动生成有效脂质列表" tabindex="0" aria-label="暂未接入脂质鉴定模块，接入后将自动生成有效脂质列表"><button type="button" data-pathway-copy disabled>复制已鉴定脂质列表</button></span>
+</div></article>
+<article class="pathway-tool" data-pathway-tool="metaboanalyst">
+<h3>MetaboAnalyst</h3><span class="tag">KEGG / SMPDB 通路与 MS1 功能分析</span>
+<p class="hint">支持 MS1 特征的功能分析（如 Mummichog），也可用已鉴定脂质做通路分析。</p>
+<p class="hint">已鉴定脂质列表，或由多样本 MS1 峰面积表整理的输入。Mummichog 峰列表还需要 p 值等统计量。 <a href="https://www.metaboanalyst.ca/docs/Format.xhtml" target="_blank" rel="noopener noreferrer">输入格式说明</a></p>
+<div class="action">
+<a class="pathway-site" href="https://www.metaboanalyst.ca" target="_blank" rel="noopener noreferrer">访问网站</a>
+<button type="button" data-pathway-export disabled>导出当前特征表 CSV</button>
+<span title="暂未接入脂质鉴定模块，接入后将自动生成有效脂质列表" tabindex="0" aria-label="暂未接入脂质鉴定模块，接入后将自动生成有效脂质列表"><button type="button" data-pathway-copy disabled>复制已鉴定脂质列表</button></span>
+</div></article>
+</div>
+</section></details></div></div>
+<div id="blank" class="card blank"><h2>选择数据文件</h2><p>输入目标后，可查看 XIC、候选色谱峰和对应的 MS2 共识谱。</p></div>
+<div id="results" class="stack" hidden>
+<div id="warnings" class="alerts" hidden></div>
+<div class="card"><h2>分子簇与色谱特征</h2><div class="summary" id="summary"></div>
+<div id="rtControls" class="result-controls"><label>结果视图 <select id="resultView"><option value="identified">鉴定主峰</option><option value="raw">原始色谱特征</option></select></label><label><input id="showRtOutliers" type="checkbox">显示次级或离群 RT</label><small id="rtOutlierCount"></small></div>
+<div class="tablewrap"><table><thead><tr><th>脂质 / 母离子</th><th data-quant hidden>浓度 · µM</th><th>RT · min</th><th>峰面积</th><th>MS2</th><th>预测 RT · min</th><th>ΔRT · min</th><th>ECN</th><th data-fcg hidden>鉴定结果</th><th data-fcg hidden>证据级别</th><th data-fcg hidden>分配状态</th><th data-quant hidden>校准模型</th><th data-quant hidden>等效内标响应</th><th data-quant hidden>同位素校正倍数</th><th data-quant hidden>定量标记</th></tr></thead><tbody id="features"></tbody></table></div>
+<div class="action" id="featurePager" hidden><button id="featurePrev" type="button">上一页</button><small id="featurePageRange"></small><button id="featureNext" type="button">下一页</button></div>
+<div id="rtFeature"></div><p id="deconvolutionEvidence" class="note" hidden></p><details id="secondaryPeaks" hidden><summary id="secondarySummary"></summary><div id="secondaryList"></div></details><div id="isotope"></div><div id="fcgResults"></div><p class="note">同一加合簇选一条代表峰定量。疑似源内裂解记录会在表中标记。</p></div>
+<div id="quantReport" class="card" hidden><h2>RPLC 内标与校准</h2><p id="quantScope" class="note"></p><div id="quantQc"></div><div id="quantCalibration"></div><div id="quantFeature"></div><div id="quantDonors"></div></div>
+<div class="card"><div class="action"><h2 id="xicHeading">提取离子色谱</h2><select id="xicPicker" style="width:min(100%,310px)" aria-label="选择离子流"></select></div><div class="chart" id="xic"></div></div>
+<div class="card"><div class="action"><h2>MS2 共识谱</h2><div class="result-controls"><label>强度轴<select id="scale"><option value="linear">线性</option><option value="log">对数</option></select></label><label>碎裂方式<select id="mode"></select></label><label>谱图<select id="view"><option value="deconvoluted_consensus">净化共识</option><option value="raw_consensus">原始共识</option><option value="apex_single_scan">峰顶单谱</option></select></label><label id="fcgMirrorControl" hidden><input id="fcgMirror" type="checkbox" checked>碎片证据镜像</label><label id="compareControl" hidden><input type="checkbox" id="compareConsensus">叠加净化共识</label></div></div>
+<p id="msNote" class="note"></p><div id="spectrum" class="chart"></div>
+<details><summary>扫描纯度、隔离窗与能量</summary><div id="scanDetails"></div></details></div>
+</div>
+</section></main>
+<script src="/pathway-export.js" defer></script><script src="/mzml-ui.js" defer></script></body></html>
